@@ -15,7 +15,7 @@ def free_port():
         s.bind(('127.0.0.1', 0)); return s.getsockname()[1]
 
 JS = """async g=>{const out={};const res=await Promise.all(VPACK[g].map(vpFetch));const T={};let t=null;
-  for(const b of res){const [tt,x]=vpApply(b);t=t||tt;if(tt!==t)throw new Error('mixed targets');Object.assign(T,x)}
+  for(const b of res){const [tt,put]=vpApply(b);t=t||tt;if(tt!==t)throw new Error('mixed targets');put(T)}
   const ac=new OfflineAudioContext(1,44100,44100);const bad=[];
   for(const [k,v] of Object.entries(T)){const bin=atob(v),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     out[k]=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',u))).map(x=>x.toString(16).padStart(2,'0')).join('');
