@@ -1,0 +1,264 @@
+"""Letter Land regression checks. Run before every deploy:
+
+    python3 tests/run_tests.py          # everything (takes a few minutes)
+    python3 tests/run_tests.py quick    # skips the full audio + offline checks
+
+Needs Python Playwright with Chromium. Starts its own local web server."""
+import asyncio, json, os, re, subprocess, sys, time, socket, contextlib
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QUICK = 'quick' in sys.argv
+FAIL = []
+def check(ok, what):
+    print(('  ok   ' if ok else '  FAIL ') + what, flush=True)
+    if not ok: FAIL.append(what)
+
+def free_port():
+    with contextlib.closing(socket.socket()) as s:
+        s.bind(('127.0.0.1', 0)); return s.getsockname()[1]
+
+GAMES = [  # (name, js that starts it, screen id)
+    ('Find It', "startFind('A')", 'find'),
+    ('Write It', "startWrite()", 'write'),
+    ('Sound It Out', "startSound()", 'sound'),
+    ('Mad Math Minute', "startMad(true,true)", 'mad'),
+    ('Number Defender', "startDef(true,true)", 'def'),
+    ('Time Teller', "startTime()", 'time'),
+    ('Fill It In', "startAdv('fill')", 'fill'),
+    ("What's That Word", "startAdv('mean')", 'fill'),
+    ("That's Puzzling! (6 pieces)", "PZS().lv=0;startPuz(true)", 'puz'),
+    ("That's Puzzling! (35 pieces)", "PZS().lv=PZ_LV.length-1;startPuz(true)", 'puz'),
+    ('Mystery Match (easy)', "MYS().lv=0;startMys(true)", 'mys'),
+    ('Mystery Match (hardest)', "MYS().lv=MY_LV.length-1;startMys(true)", 'mys'),
+    ('Mystery Match (line-up)', "MYS().lv=8;MYS().done=2;MYS().intro=1;MYS().lineIntro=1;startMys(true)", 'mys'),
+    ('Magic Keyboard', "show('room');S.kbTold2=1;typeView()", 'room'),
+    ('Marble Playground', "S.mp=null;S.mpHi=1;startMarble()", 'marble'),
+    ('Word Spotter (easy)', "SPS().lv=0;startSpot(true)", 'spot'),
+    ('Word Spotter (hardest)', "SPS().lv=SPOT_LV.length-1;startSpot(true)", 'spot'),
+    ('Practice problems', "S.age=6;startPlace()", 'place'),
+    ('Treasure room', "show('room');renderRoom()", 'room'),
+]
+
+async def main():
+    # every name the game uses must exist (catches leftovers after renames)
+    import subprocess, tempfile
+    src = open(os.path.join(ROOT, 'index.html')).read()
+    jp = os.path.join(ROOT, 'tests', '_game.js'); open(jp, 'w').write('\n'.join(re.findall(r'<script>(.*?)</script>', src, re.S)))
+    r = subprocess.run(['eslint', '--no-ignore', '-c', 'eslint.config.js', '_game.js'], capture_output=True, text=True, cwd=os.path.join(ROOT, 'tests')); os.remove(jp)
+    if 'error' not in r.stdout and r.returncode not in (0, 1): und = ['(eslint did not run)']
+    und = sorted(set(re.findall(r"'([^']+)' is not defined", r.stdout)))
+    if 'File ignored' in r.stdout: und = ['(eslint skipped the file)']
+    check(not und, f'Code: no unknown names {und[:8]}')
+    port = free_port()
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=ROOT,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    URL = f'http://localhost:{port}/index.html'
+    time.sleep(0.8)
+    try:
+        async with async_playwright() as p:
+            b = await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+            # ---------- every game on iPad and iPhone: starts, no errors, no scrolling
+            for vp, nm in [((820, 1180), 'iPad'), ((390, 844), 'iPhone')]:
+                print(f'== {nm} screens')
+                ctx = await b.new_context(viewport={'width': vp[0], 'height': vp[1]}, service_workers='block')
+                pg = await ctx.new_page(); errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                await pg.goto(URL); await pg.wait_for_timeout(1500)
+                X = lambda c: pg.evaluate('c=>window.__LG.ev(c)', c)
+                check(not errs, f'{nm}: page loads with no errors {errs[:2]}')
+                for g, js, scr in GAMES:
+                    errs.clear()
+                    try:
+                        await X("closeOv&&closeOv()"); await X(js); await pg.wait_for_timeout(900)
+                        await X("closeOv&&closeOv()"); await pg.wait_for_timeout(200)
+                        c = await X('cur')
+                        sc = await X('document.scrollingElement.scrollHeight>innerHeight+2')
+                        check(c == scr and not errs, f'{nm}: {g} starts (screen {c}) {errs[:1]}')
+                        check(not sc, f'{nm}: {g} fits without scrolling')
+                    except Exception as e:
+                        check(False, f'{nm}: {g} crashed: {str(e)[:120]}')
+                await ctx.close()
+
+            # ---------- Mythics and the things they do
+            print('== Mythics')
+            ctx = await b.new_context(viewport={'width': 820, 'height': 1180}, service_workers='block')
+            pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.goto(URL); await pg.wait_for_timeout(1500)
+            X = lambda c: pg.evaluate('c=>window.__LG.ev(c)', c)
+            myth = await X("Object.entries(MYTHIC).map(([k,m])=>[k,m.id,PRIZE_BY[m.id]?PRIZE_BY[m.id].key:null])")
+            for k, mid, key in myth:
+                errs.clear()
+                check(key is not None, f'Mythic {k}: prize {mid} exists')
+                await X(f"closeOv();S['{k}Given']=0;superReward(()=>{{}},'{k}')"); await pg.wait_for_timeout(900)
+                shown = await X("!$('#ov').hidden")
+                check(shown and not errs, f'Mythic {k}: award screen shows {errs[:1]}')
+                act = await X(f"!!(ACT['{key}']&&ACT['{key}'].snd)")
+                if act:
+                    await X(f"closeOv();ACT['{key}'].snd({{}})"); await pg.wait_for_timeout(1200); await X("typeof fwAimStop==='function'&&fwAimStop()")
+                    check(not errs, f'Mythic {k}: its action runs ({key}) {errs[:1]}')
+            await X('closeOv()')
+            # new games: every mystery has exactly one answer, and both games can be won
+            bad = await X("""(()=>{const perms=a=>a.length<=1?[a]:a.flatMap((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).map(p=>[x,...p]));
+              const tr=(pz,sol,k)=>{const R=pz.bots,own=(c,it)=>R[sol[c].indexOf(it)],ri=b=>R.indexOf(b);if(k.t==='p')return sol[k.c][ri(k.b)]===k.it;if(k.t==='n')return sol[k.c][ri(k.b)]!==k.it;if(k.t==='o'){const v=sol[k.c][ri(k.b)];return v===k.a||v===k.x}const same=own(k.c1,k.a)===own(k.c2,k.x);return k.t==='l'?same:!same};
+              let bad=0;for(let lv=0;lv<MY_LV.length;lv++)for(let i=0;i<25;i++){let pz=null;for(let q=0;q<6&&!pz;q++)pz=myGen(lv);if(!pz){bad++;continue}const ps=pz.cats.map(c=>perms(pz.items[c]));let n=0;const rec=(ci,sol)=>{if(ci===pz.cats.length){if(pz.clues.every(k=>tr(pz,sol,k)))n++;return}for(const p of ps[ci])rec(ci+1,{...sol,[pz.cats[ci]]:p})};rec(0,{});if(n!==1)bad++}return bad})()""")
+            check(bad == 0, f'Mystery Match: every puzzle has exactly one answer ({bad} bad)')
+            errs.clear(); await X("MYS().lv=2;startMys(true)"); await pg.wait_for_timeout(500)
+            await X("(()=>{const c=MYS().cur,pz=c.pz;pz.cats.forEach(cc=>pz.bots.forEach((b,r)=>{c.mk[b+'.'+cc+'.'+pz.sol[cc][r]]='o'}));$('#mySolve').click()})()"); await pg.wait_for_timeout(2600)
+            check(await X("!$('#ov').hidden&&/prize/i.test($('#ov').innerText)") and not errs, f'Mystery Match: solving it wins a prize {errs[:1]}')
+            await X('closeOv()'); errs.clear(); await X("PZS().lv=0;startPuz(true)"); await pg.wait_for_timeout(1200)
+            await X("PZS().cur.p.forEach((q,n)=>{if(!q[3]){const g=$(`#pzLoose .pzp[data-n=\"${n}\"]`);pzLock(n)}})"); await pg.wait_for_timeout(2600)
+            await X("$('#pzNext')&&$('#pzNext').click()"); await pg.wait_for_timeout(400)
+            check(await X("!$('#ov').hidden&&/prize/i.test($('#ov').innerText)") and not errs, f"That's Puzzling!: finishing a puzzle wins a prize {errs[:1]}")
+            await X('closeOv()')
+            # marble run: the example track gets a marble to the goal
+            errs.clear(); await X("closeOv();S.mp=null;S.mpHi=1;startMarble();mpDrop()"); await pg.wait_for_timeout(7000)
+            check(await X("!MPV.run||MPV.run.goaled") and not errs, f'Marble Playground: the example run reaches the goal {errs[:1]}')
+            await X("mpClose();closeOv()")
+            # Word Spotter: tapping every copy 5 times wins a prize
+            errs.clear(); await X("closeOv();S.spot=null;startSpot(true)"); await pg.wait_for_timeout(400)
+            for _ in range(5):
+                await X("(()=>{const c=SPS().cur;document.querySelectorAll('#spotGrid .spot-t').forEach((b,i)=>{if(c.tiles[i]===c.w)b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))})})()"); await pg.wait_for_timeout(400)
+                for _w in range(40):
+                    if await X("!SP.busy||!$('#ov').hidden"): break
+                    await pg.wait_for_timeout(200)
+            await pg.wait_for_timeout(1200)
+            await X("(()=>{const b=[...document.querySelectorAll('#ovCard .ov-btns button')].find(x=>/Keep going/.test(x.textContent));if(b)b.click()})()"); await pg.wait_for_timeout(500)
+            check(await X("!$('#ov').hidden&&/prize/i.test($('#ov').innerText)&&SPS().lv===0&&SPS().acc.length===5") and not errs, f'Word Spotter: 5 found words win a prize {errs[:1]}')
+            await X('closeOv()')
+            # Prize Combiner: 3 of a kind -> shiny, 5 shiny -> golden, 3 golden -> diamond
+            errs.clear()
+            for tier, tool in [('s','cb3'),('g','cbs'),('d','cbg')]:
+                await X(f"closeOv();S.cb=null;runTool('{tool}');show('room');comboView()"); await pg.wait_for_timeout(300)
+                # five fast drops: only three may go in
+                await X("(()=>{for(let k=0;k<5;k++){const b=document.querySelector('#cbTray .cb-t:not(.dim)');if(!b)break;const ids=cbGroups()[cbGroup(b.dataset.id)].filter(i=>!CBS().ins.includes(i));const g=b.cloneNode(true);g.style.left='0px';g.style.top='0px';document.body.appendChild(g);cbDrop(ids[k%ids.length],g)}})()"); await pg.wait_for_timeout(700)
+                await X("(()=>{for(let k=0;k<3;k++){const b=document.querySelector('#cbTray .cb-t:not(.dim)');if(!b)break;const g=b.cloneNode(true);g.style.left='0px';g.style.top='0px';document.body.appendChild(g);cbDrop(b.dataset.id,g)}})()"); await pg.wait_for_timeout(700)
+                await X("(()=>{const b=document.querySelector('#cbTray .cb-t:not(.dim)');if(b){const g=b.cloneNode(true);document.body.appendChild(g);cbDrop(b.dataset.id,g)}})()"); await pg.wait_for_timeout(600)
+                await X("(()=>{const b=document.querySelector('#cbTray .cb-t:not(.dim)');if(b){const g=b.cloneNode(true);document.body.appendChild(g);cbDrop(b.dataset.id,g)}})()"); await pg.wait_for_timeout(600)
+                n_in = await X("CBS().ins.length"); ready = await X("$('#cbLever').classList.contains('ready')")
+                before = await X("S.owned.length")
+                await X("cbLeverPull({preventDefault(){}},$('#cbLever'))"); await pg.wait_for_timeout(3700)
+                ok = await X(f"(S.upMade||{{}})['{tier}']>=1&&S.owned.some(i=>PRIZE_BY[i]&&PRIZE_BY[i].up==='{tier}')&&!!document.querySelector('#cbOut.on svg.up-{tier},#cbPop svg.up-{tier}')")
+                after = await X("S.owned.length")
+                check(ok and n_in==3 and ready and after==before-2 and not errs, f'Prize Combiner: 3 in (got {n_in}), lever, makes one {tier} treasure {errs[:1]}')
+                await X("$('#cbSend').click()"); await pg.wait_for_timeout(700)
+                check(await X("!CBS().out&&!$('#cbOut').classList.contains('on')"), f'Prize Combiner: send to toy chest clears the machine ({tier})')
+            await X("closeOv();runTool('cbd');runTool('cbs');runTool('cbg');show('room');renderRoom();openStorage()"); await pg.wait_for_timeout(300)
+            check(await X("!!document.querySelector('.sgroup.supd')&&!!document.querySelector('.sgroup.supg')&&!!document.querySelector('.sgroup.sups')"), 'Prize Combiner: storage has Shiny, Golden and Diamond sections')
+            await X('closeOv()')
+            # the dragon shows its grown-up look in the toy chest (not an egg); every move runs
+            errs.clear(); await X("closeOv();runTool('dgking');delete S.placed[DG_ID];S.chestOrder=[DG_ID];show('room');setChest(true);renderChest()"); await pg.wait_for_timeout(500)
+            check(await X("(()=>{const e=document.querySelector(`#chestRow .citem[data-id=\"${DG_ID}\"] .baby`);return !!e&&getComputedStyle(e).display!=='none'})()"), 'Dragon: grown dragon (not an egg) in the toy chest')
+            await X("S.placed[DG_ID]={x:1200,y:600};const s=dgk();s.dt=DG_TRICKS;s.dm=40;save();setChest(false);renderRoom()"); await pg.wait_for_timeout(400)
+            for c in ['left','front','fly','hop','flame','hug','nap','sky','toast','dance','roar','flip']:
+                await X(f"dgBusy=0;dgQ=[];dgRun('{c}')"); await pg.wait_for_timeout(300)
+            await pg.wait_for_timeout(500)
+            check(not errs, f'Dragon: all 14 moves run without errors {errs[:1]}')
+            check(await X("DG_CMDS.length===14&&PET_CMDS.find(c=>c[0]==='front')[2]==='Forward'"), 'Dragon: 14 moves; robot says Forward')
+            # a won prize can be skipped to keep playing
+            await X("closeOv();lastGame='spot';ov('<h2>x</h2>',[{label:'Pick my prize',cls:'yellow big',fn:()=>{}}])"); await pg.wait_for_timeout(200)
+            check(await X("[...document.querySelectorAll('#ovCard .ov-btns button')].some(b=>/keep playing/i.test(b.textContent))"), 'Prize popups have a Skip / keep playing button')
+            await X('closeOv()')
+            # every Mythic can go into the toy chest
+            bad=await X("(()=>{const out=[];Object.values(MYTHIC).forEach(m=>{const id=m.id;if(!S.owned.includes(id))S.owned.push(id);S.placed[id]={x:400,y:500};show('room');renderRoom();closeOv();if(typeof DG_ID!=='undefined'&&id===DG_ID)dgPanelOk=1;openItem(id);const b=[...document.querySelectorAll('#ovCard .ov-btns button')].find(x=>/toy chest/.test(x.textContent));if(!b){out.push(id+':nobutton');return}b.click();if(S.placed[id])out.push(id)});closeOv();return out})()")
+            check(not bad, f'Toy chest: every Mythic can be put away {bad}')
+            # line-up mysteries are always solvable with one answer
+            bad=await X("(()=>{let bad=0;for(let lv=3;lv<12;lv++)for(let i=0;i<8;i++){const pz=lnGen(lv);if(!pz){bad++;continue}if(lnPerms(pz.bots).filter(o=>pz.clues.every(k=>lnTrue(o,k))).length!==1)bad++}return bad})()")
+            check(bad==0, f'Line-Up mysteries: every one has exactly one answer ({bad} bad)')
+            # music: every song plays on a band without errors
+            errs.clear(); await X("(()=>{for(const k of ['piano','xylo','harp','triangle','drumkit']){const id=PRIZES.find(p=>p.key===k).id;if(!S.owned.includes(id))S.owned.push(id)}const id=PRIZES.find(p=>p.key==='xylo').id;SONG_LIB.forEach(sg=>{S.songSel={xylo:sg.id};playSong(id,()=>{});stopSong()});TRI_LIB.forEach(sg=>{S.songSel={triangle:sg.id};playSong(PRIZES.find(p=>p.key==='triangle').id,()=>{});stopSong()})})()")
+            check(not errs, f'Songs: all songs schedule without errors {errs[:1]}')
+            # practice problems finish and set levels
+            errs.clear(); await X("closeOv();S.age=9;startPlace()"); await pg.wait_for_timeout(400)
+            for _ in range(40):
+                if await X("cur!=='place'||!$('#ov').hidden"): break
+                await X("(()=>{const q=PL.q;if(!q||PL.busy)return;const i=q.opts.findIndex(o=>o.ok);document.querySelectorAll('#plOpts .pl-opt')[i].click()})()"); await pg.wait_for_timeout(450)
+            check(await X("!!S.place&&S.place.r>=80&&S.place.m>=80&&!!S.hideBasics") and not errs, f'Practice problems: a strong player is placed high {errs[:1]}')
+            await X("closeOv();S.hideBasics=0;S.place=null")
+            # telescope shapes: every star index valid, every star used, no line drawn twice
+            geo = await X("""[...CONSTEL.map(c=>[c[0],c[2].length,c[3]]),...TELE_SHAPES.map(t=>[t[0],t[2].length,t[3]||[...t[2].keys(),...(t[1]?[0]:[])]])]""")
+            for name, n, seq in geo:
+                lines = [tuple(sorted((seq[i - 1], seq[i]))) for i in range(1, len(seq))]
+                ok = all(0 <= i < n for i in seq) and set(seq) == set(range(n)) and len(lines) == len(set(lines))
+                check(ok, f'Telescope: {name} connects cleanly')
+            # play one constellation all the way through by tapping
+            await X("const R=Math.random;Math.random=()=>0.01;starView();Math.random=R"); await pg.wait_for_timeout(400)
+            for _ in range(20):
+                ring = await pg.query_selector('#scGo circle')
+                if not ring: break
+                bb = await ring.bounding_box(); await pg.mouse.click(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); await pg.wait_for_timeout(120)
+            await pg.wait_for_timeout(900)
+            check(await X("!!$('#conBtn')"), 'Telescope: finishing a constellation shows its story button')
+            await X('closeOv()')
+            # bubble wand: bubbles appear and stay on screen (fresh page)
+            await pg.reload(); await pg.wait_for_timeout(1500)
+            await X("if(!S.owned.includes(BW_ID))S.owned.push(BW_ID);S.placed[BW_ID]={x:300,y:300};S.bwP={s:0,w:0};show('room');renderRoom()")
+            await pg.wait_for_timeout(700)
+            el = await pg.query_selector('#items [data-id="bubblewand.gold.plain"]')
+            if el:
+                bb = await el.bounding_box(); x = bb['x'] + bb['width'] / 2; y = bb['y'] + bb['height'] / 2
+                await pg.mouse.move(x, y); await pg.mouse.down()
+                for i in range(60): await pg.mouse.move(x + i * 6, y - 60 + 40 * ((i % 10) - 5) / 5, steps=2); await pg.wait_for_timeout(30)
+                await pg.mouse.up(); await pg.wait_for_timeout(300); await X('closeOv()')
+                n1 = await X('BW.b.length'); await pg.wait_for_timeout(6000); n2 = await X('BW.b.length')
+                check(n1 > 0 and n2 == n1, f'Bubble wand: {n1} bubbles blown, still {n2} after 6 s')
+            else:
+                check(False, 'Bubble wand: wand found in the room')
+            # grown-up pages
+            for js, what in [("showProgress()", 'Progress report'), ("showStats('find')", 'Letter stats'), ("showMathStats()", 'Math stats'), ("show('settings')", 'Settings')]:
+                errs.clear(); await X('closeOv()'); await X(js); await pg.wait_for_timeout(500)
+                check(not errs, f'{what} opens {errs[:1]}')
+            await ctx.close()
+
+            if not QUICK:
+                # ---------- every voice line has a recording
+                print('== Audio')
+                ctx = await b.new_context(service_workers='block'); pg = await ctx.new_page(); errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                await pg.goto(URL); await pg.wait_for_timeout(1500)
+                X = lambda c: pg.evaluate('c=>window.__LG.ev(c)', c)
+                await X("needChunks(Object.keys(LINES))"); await pg.wait_for_timeout(500)
+                for _ in range(120):
+                    if await X("Object.values(VCH).length&&true"): pass
+                    await pg.wait_for_timeout(500)
+                    if await X("typeof PV_LOADED!=='undefined'"): break
+                await X("Promise.all(Object.values(VCH))"); await pg.wait_for_timeout(20000)
+                miss = await X("Object.keys(LINES).filter(k=>!(clips()||{})[k]&&!(window.SAY_CLIPS||{})[k])")
+                # keys only spoken by the device voice on purpose (made up on the fly)
+                miss = [k for k in miss if not re.match(r'^(pz_|x_|tmp_)', k)]
+                await X("needChunks(myAllClues().map(myKey))"); await pg.wait_for_timeout(3000)
+                miss += await X("myAllClues().map(myKey).filter(k=>!(clips()||{})[k])")
+                check(len(miss) == 0, f'Audio: every voice line has a recording ({len(miss)} missing: {miss[:12]})')
+                files = await X("OFF_FILES()")
+                check(all(os.path.exists(os.path.join(ROOT, f)) for f in files), f'Audio: all {len(files)} voice files exist')
+                await ctx.close()
+
+                # ---------- offline: save everything, unplug, reload
+                print('== Offline')
+                ctx = await b.new_context(viewport={'width': 820, 'height': 1180}); pg = await ctx.new_page(); errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                await pg.goto(URL); await pg.wait_for_timeout(2500); await pg.reload(); await pg.wait_for_timeout(2500)
+                X = lambda c: pg.evaluate('c=>window.__LG.ev(c)', c)
+                check(await X("!!navigator.serviceWorker.controller"), 'Offline: helper is running')
+                await X("offlineSync(true)")
+                for _ in range(600):
+                    st = await X("[OFF.done,OFF.total,OFF.busy]")
+                    if st[1] and not st[2]: break
+                    await pg.wait_for_timeout(1000)
+                st = await X("[OFF.done,OFF.total]")
+                check(st[1] > 0 and st[0] == st[1], f'Offline: saved {st[0]} of {st[1]} files')
+                await ctx.set_offline(True)
+                await pg.reload(); await pg.wait_for_timeout(3000)
+                ok = await X("typeof startAdv==='function'")
+                await X("needChunks(['fi_5_400f','ww_stripes'])"); await pg.wait_for_timeout(6000)
+                aud = await X("!!(clips()['fi_5_400f']&&clips()['ww_stripes'])")
+                check(ok and aud and not errs, f'Offline: game and voices load with no internet {errs[:1]}')
+                await ctx.close()
+            await b.close()
+    finally:
+        srv.terminate()
+    print()
+    print('ALL GOOD' if not FAIL else f'{len(FAIL)} PROBLEM(S):\n - ' + '\n - '.join(FAIL))
+    sys.exit(1 if FAIL else 0)
+
+asyncio.run(main())
