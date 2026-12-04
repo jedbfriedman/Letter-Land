@@ -86,6 +86,13 @@ async def main():
             pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(1500)
             X = lambda c: pg.evaluate('c=>window.__LG.ev(c)', c)
+            # a Mythic is only given when its goal is done (the test profile is exempt, so the checks below use it)
+            await X("closeOv();prof().kind='kid';S.capP=S.capP||{};S.capP.mad=10;S.eggGiven=0;S.owned=S.owned.filter(x=>x!=='dragonegg.gold.plain');superReward(()=>{},'egg')")
+            check(not await X("S.owned.includes('dragonegg.gold.plain')"), 'Mythic guard: no Dragon Egg without 50 Mad Math Minute treasures')
+            await X("S.eggGiven=1;S.owned.unshift('dragonegg.gold.plain');mythGuard()")
+            check(not await X("S.owned.includes('dragonegg.gold.plain')"), 'Mythic guard: a Dragon Egg without its goal is taken back')
+            check(await X("Object.keys(MYTHIC).every(k=>typeof MYTH_GOAL[k]==='function')"), 'Mythic guard: every Mythic has a goal')
+            await X("prof().kind='test'")
             myth = await X("Object.entries(MYTHIC).map(([k,m])=>[k,m.id,PRIZE_BY[m.id]?PRIZE_BY[m.id].key:null])")
             for k, mid, key in myth:
                 errs.clear()
