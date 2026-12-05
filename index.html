@@ -2793,7 +2793,7 @@ function newBoard(prompt){
   list.forEach((L,i)=>{const c=i%sz.cols,r=Math.floor(i/sz.cols);const bad=new Set([c>0?colors[i-1]:null,r>0?colors[i-sz.cols]:null,r>0&&c>0?colors[i-sz.cols-1]:null,r>0&&c<sz.cols-1?colors[i-sz.cols+1]:null]);
     const col=pick(TILE_COLS.filter(x=>!bad.has(x)));colors.push(col);
     const t=document.createElement('button');t.className='tile';t.style.setProperty('--tc',col);t.style.setProperty('--tl',mix(col,'#ffffff',.84));t.textContent=disp(L);t.setAttribute('aria-label',L);
-    const hit=()=>{if(F.done||t.classList.contains('found'))return;S.fstat=S.fstat||{};const fs=S.fstat[F.letter]||(S.fstat[F.letter]={h:0,m:0});if(L===F.letter)fs.h++;else fs.m++;try{skillAdd('r','find',L===F.letter,.3,'find')}catch(e){}
+    const hit=()=>{if(F.done||t.classList.contains('found'))return;S.fstat=S.fstat||{};const fs=S.fstat[F.letter]||(S.fstat[F.letter]={h:0,m:0});if(L===F.letter)fs.h++;else fs.m++;try{skillNudge('r',L===F.letter?.25:-1,'find')}catch(e){}
       if(L===F.letter){t.classList.add('found');sPop();F.left--;if(F.left===0)findWin();else say('n_'+L);}
       else{t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake','used-wrong');sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}const bd=$('#board');bd.classList.remove('nudge');void bd.offsetWidth;bd.classList.add('nudge');F.strikes++;renderStrikes();if(F.strikes>=3)strikeOut(L);else say('n_'+L)}};t.onpointerdown=e=>{e.preventDefault();t._pd=performance.now();hit()};t.onclick=()=>{if(performance.now()-(t._pd||-9e9)>900)hit()};
     bd.appendChild(t)});
@@ -3581,7 +3581,7 @@ const wtNumsReady=()=>!S.wtNums&&wtLetterCount()>=13;
 function wtNumsOn(){S.wtNums=1;S.wtNumSeen=1;S.wtPool.push('1','2','3');S.wtNextNum=false;S.bonus=(S.bonus||0)+1;save()}
 function wtWeight(L){if(L===WT.letter&&S.wtPool.length>1)return 0;const s=(S.wstat||{})[L];if(!s||s.n<2)return L===S.wtNewest?1.6:1.2;const h=s.hist.slice(-6),r=h.reduce((a,b)=>a+b,0)/h.length;let w=1;if(s.streak>=6)w=.4;else if(s.streak>=3)w=.7;if(r<.5)w=1.8;return w}
 function wtPick(){wtInitPool();if(WT.newLetter&&S.wtPool.includes(WT.newLetter)){const n=WT.newLetter;WT.newLetter=null;return n}const p=S.wtPool;return wpick(p,wtWeight)}
-function wtRecord(L,ok){S.wtDrawn=(S.wtDrawn||0)+1;const s=wtStat(L);s.n++;if(ok){s.ok++;s.streak++}else s.streak=0;s.hist=s.hist.concat(ok?1:0).slice(-12);S.wtHist=(S.wtHist||[]).concat(ok?1:0).slice(-30);wtMaybeGrow();save()}
+function wtRecord(L,ok){S.wtDrawn=(S.wtDrawn||0)+1;const s=wtStat(L);s.n++;if(ok){s.ok++;s.streak++}else s.streak=0;s.hist=s.hist.concat(ok?1:0).slice(-12);try{skillNudge('r',ok?.25:-.5,'write')}catch(e){}S.wtHist=(S.wtHist||[]).concat(ok?1:0).slice(-30);wtMaybeGrow();save()}
 function wtHud(){starRow($('#wPips'),wNeed(),WT.count);const c=$('#wCount');if(c)c.innerHTML=capCount('write')}
 function startWrite(){const r=S.wtRun;WT={count:r?r.count:0};wtInitPool();show('write');wtHud();if(wtNumsReady()){wtNumsPopup();return}writeNext()}
 /* Write It mixes tracing and writing on their own. Writing on their own starts once tracing is solid on most letters,
@@ -4060,7 +4060,7 @@ function ttOptions(h,m,lv){const set=new Map(),add=(hh,mm)=>{hh=hw(hh);mm=((mm%6
   else{add(h,m+5);add(h,m-5);add(h+1,m);add(h,60-m);add(h-1,m)}
   let opts=[...set.values()].slice(0,4);while(opts.length<4){const x=[1+Math.floor(Math.random()*12),lv===0?0:m];if(!opts.some(o=>ttKey(...o)===ttKey(...x)))opts.push(x)}
   return shuffle(opts)}
-function ttRecord(h,m,ok){const T=TTS(),k=ttKey(h,m),f=T.facts[k]||(T.facts[k]={n:0,ok:0,streak:0,h:[]});f.n++;if(ok){f.ok++;f.streak++}else f.streak=0;f.h=f.h.concat(ok?1:0).slice(-6);
+function ttRecord(h,m,ok){try{skillAdd('m',380+(TTS().lv||0)*40,ok,.6,'time')}catch(e){}const T=TTS(),k=ttKey(h,m),f=T.facts[k]||(T.facts[k]={n:0,ok:0,streak:0,h:[]});f.n++;if(ok){f.ok++;f.streak++}else f.streak=0;f.h=f.h.concat(ok?1:0).slice(-6);
   T.hist=T.hist.concat(ok?1:0).slice(-40);T.since++;
   const l20=T.hist.slice(-20),rate=l20.length>=20?l20.reduce((a,b)=>a+b,0)/20:0,fast=hotStreak(T.hist);
   let ready=(T.since>=40||(fast&&T.since>=30))&&rate>=.9;const distinct=f=>Object.keys(T.facts).filter(k=>{const [hh,mm]=k.split(':').map(Number);return f(mm)&&T.facts[k].streak>=1}).length;
@@ -4193,12 +4193,17 @@ skillAdd=(dom,what,ok,w=1,src)=>{const d=typeof what==='number'?what:SK_D[what];
   /* far too easy or far too hard for this player (more than 150 away): the answer says nothing new, so the score does not move.
      A strong reader breezing through Find It gains nothing, and one mis-tap there costs nothing. */
   const gap=d-s.v,v0=s.v;let note='';
-  if(gap<-SK_FAR){note='too easy for this player: no change'}else if(gap>SK_FAR){note='far too hard for this player: no change'}
-  else{const P=.2+.8/(1+Math.exp(gap/50)),K=Math.max(4,28/Math.sqrt(1+s.n/25))*w;s.v=Math.max(0,Math.min(1000,s.v+K*((ok?1:0)-P)));s.n++;
+  if(gap<-SK_FAR||gap>SK_FAR){const easy=gap<0,dv=easy?(ok?.25:-1):(ok?1:-.25);s.v=Math.max(0,Math.min(1000,s.v+dv));note=easy?(ok?'easy for this player: tiny gain':'easy one missed: small loss'):(ok?'far too hard, but right: small gain':'far too hard: tiny loss')}
+  else{const P=.2+.8/(1+Math.exp(gap/50)),K=Math.max(2.5,14/Math.sqrt(1+s.n/25))*w;s.v=Math.max(0,Math.min(1000,s.v+K*((ok?1:0)-P)));s.n++;
     if(ok&&P>.85)note='expected to get this right: small gain';else if(!ok&&P<.35)note='a hard one: small loss';else if(ok&&P<.4)note='a hard one right: big gain';else if(!ok&&P>.8)note='an easy one missed: bigger loss'}
   try{skHud(dom,s.v-v0,ok,d,src||String(what),note)}catch(e){}
   const day=dayKey(new Date()),last=k.h[k.h.length-1];if(last&&last.d===day){last.r=Math.round(k.r.v);last.m=Math.round(k.m.v)}else{k.h.push({d:day,r:Math.round(k.r.v),m:Math.round(k.m.v)});if(k.h.length>400)k.h.splice(0,k.h.length-400)}
   skUnlock()};
+/* a small fixed move for one find or miss (Find It, Word Spotter): finds add a little, misses take away more */
+function skillNudge(dom,dv,src){if(!S)return;const k=SK(),s=k[dom],v0=s.v;s.v=Math.max(0,Math.min(1000,s.v+dv));
+  k.log=(k.log||[]).concat([[Math.round(Date.now()/36e5),dom,src,0,Math.round(v0),dv>0?1:0]]).slice(-800);
+  try{skHud(dom,s.v-v0,dv>0,null,src,dv>0?'found one: small gain':'missed one: small loss')}catch(e){}
+  const day=dayKey(new Date()),last=k.h[k.h.length-1];if(last&&last.d===day){last.r=Math.round(k.r.v);last.m=Math.round(k.m.v)}else k.h.push({d:day,r:Math.round(k.r.v),m:Math.round(k.m.v)});skUnlock()}
 /* scores open games (never close them) */
 function skUnlock(){const r=S.sk.r.v,m=S.sk.m.v;
   if(r>=300&&!S.fillOn){S.fillOn=1;S.fillSeen=1}
@@ -5822,12 +5827,14 @@ function progStory(){const T=S.story;if(!T||!T.n)return '';const rows=Object.ent
    A small box in the corner (it can't be tapped, so it never gets in the way) shows both scores, and every answer's change:
    how many points, the item's difficulty against the player's score, and a short note when the reason isn't obvious. */
 const SKH_OFF=['home','settings','who','newp','splash','room','shop','studio'];
-function skHudShow(){let el=$('#skHud');const on=prof().kind==='test'&&!SKH_OFF.includes(cur);if(!el){if(!on)return;el=document.createElement('div');el.id='skHud';el.className='sk-hud';el.innerHTML='<div class="skh-s"></div><div class="skh-l"></div>';document.body.appendChild(el)}
+/* TEMPORARY (Dec 2026): the live score box shows on every player while the scale is being tuned. Set to false to hide it again. */
+const SK_HUD_ALL=true;
+function skHudShow(){let el=$('#skHud');const on=(prof().kind==='test'||SK_HUD_ALL)&&!SKH_OFF.includes(cur);if(!el){if(!on)return;el=document.createElement('div');el.id='skHud';el.className='sk-hud';el.innerHTML='<div class="skh-s"></div><div class="skh-l"></div>';document.body.appendChild(el)}
   el.hidden=!on;if(on)skHudDraw()}
-function skHudDraw(){const el=$('#skHud');if(!el||!S.sk)return;el.querySelector('.skh-s').innerHTML=`📖 <b>${Math.round(S.sk.r.v)}</b> &nbsp; 🔢 <b>${Math.round(S.sk.m.v)}</b>`}
-function skHud(dom,dv,ok,d,src,note){if(prof().kind!=='test')return;skHudShow();const el=$('#skHud');if(!el||el.hidden)return;skHudDraw();
+function skHudDraw(){const el=$('#skHud');if(!el||!S.sk)return;el.querySelector('.skh-s').innerHTML=`📖 <b>${S.sk.r.v.toFixed(1)}</b> &nbsp; 🔢 <b>${S.sk.m.v.toFixed(1)}</b>`}
+function skHud(dom,dv,ok,d,src,note){if(prof().kind!=='test'&&!SK_HUD_ALL)return;skHudShow();const el=$('#skHud');if(!el||el.hidden)return;skHudDraw();
   const L=el.querySelector('.skh-l'),row=document.createElement('div'),sg=dv>0.05?'+':dv<-0.05?'−':'±';
-  row.className='skh-r '+(dv>0.05?'up':dv<-0.05?'dn':'z');row.innerHTML=`${ok?'✓':'✗'} ${dom==='r'?'📖':'🔢'} <b>${sg}${Math.abs(dv).toFixed(1)}</b> <small>${esc(src)} · item ${Math.round(d)}${note?' · '+esc(note):''}</small>`;
+  row.className='skh-r '+(dv>0.05?'up':dv<-0.05?'dn':'z');row.innerHTML=`${ok?'✓':'✗'} ${dom==='r'?'📖':'🔢'} <b>${sg}${Math.abs(dv).toFixed(1)}</b> <small>${esc(src)} ${d!=null?' · item '+Math.round(d):''}${note?' · '+esc(note):''}</small>`;
   L.prepend(row);while(L.children.length>3)L.lastChild.remove();el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function skSetView(){const k=SK();ov(`<h2>Set the scores</h2><p class="note">Test profile only. Sets this player's scores right now; games that open at these scores open too.</p>
   <label class="sk-in">📖 Reading <input id="skSetR" type="number" min="0" max="1000" value="${Math.round(k.r.v)}"></label><label class="sk-in">🔢 Math <input id="skSetM" type="number" min="0" max="1000" value="${Math.round(k.m.v)}"></label>`,
@@ -6253,9 +6260,9 @@ function spotDraw(){const P=SPS(),c=P.cur,L=SPOT_LV[P.lv];lvNavDraw('#spotLv',P.
   document.querySelectorAll('#spotGrid .spot-t').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();spotTap(+b.dataset.i,b)}})}
 function spotMiss(){const c=SPS().cur,m=$('#spotMiss');if(m&&c)m.innerHTML=[0,1,2].map(i=>`<span class="xs${i<c.miss?' on':''}">✕</span>`).join('')}
 function spotTap(i,b){const P=SPS(),c=P.cur;if(SP.busy||c.got.includes(i))return;ac();
-  if(c.tiles[i]===c.w){c.got.push(i);b.classList.add('got');tierSfx(1,0);save();const left=c.tiles.filter(x=>x===c.w).length-c.got.length;$('#spotLeft').textContent=left?`Find ${left} more`:'You found them all!';
+  if(c.tiles[i]===c.w){c.got.push(i);b.classList.add('got');try{skillNudge('r',.5,'spotter')}catch(e){}tierSfx(1,0);save();const left=c.tiles.filter(x=>x===c.w).length-c.got.length;$('#spotLeft').textContent=left?`Find ${left} more`:'You found them all!';
     if(!left)spotDone();else say(['ww_'+c.w.toLowerCase()]);return}
-  c.miss++;P.miss=(P.miss||0)+1;save();sOops();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');spotMiss();
+  c.miss++;P.miss=(P.miss||0)+1;try{skillNudge('r',-1.5,'spotter')}catch(e){}save();sOops();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');spotMiss();
   /* 3 misses: this word starts over on a fresh board (it does not count toward the prize) */
   if(c.miss>=SPOT_MISS){SP.busy=true;P.acc.push([0,SPOT_MISS+c.tiles.filter(x=>x===c.w).length-c.got.length]);P.acc=P.acc.slice(-40);P.cur=null;spotRound();save();setTimeout(()=>{if(cur!=='spot'){SP.busy=false;return}say('swg_again');ov(`<div class="big-prize">🔎</div><h2>Three misses!</h2><p>Let’s start a new round with a new word.</p>`,[{label:'New word ▶',cls:'green big',fn:()=>{SP.busy=false;if(cur==='spot'){spotDraw();spotSay(false)}}}])},700);return}
   /* show the word again after a wrong tap */
@@ -7911,7 +7918,7 @@ function defRight(str){const now=performance.now();if(now<DF.jam)return;const tg
   DF.shots.push({q:tgt,x0:DF.W/2,y0:DF.H-36,x:DF.W/2,y:DF.H-36,t:now});sweep(300,900,.3,'triangle',.06);DF.stopped++;if(!DF.adult){const add=mRecord(tgt,true,now-tgt.t0);if(add!=null)lvToast('Level up! Harder problems are coming!')}say(vary('m_ok',6));if(!DF.adult&&!DF.bonusGot&&DF.stopped===(S.defBonusAt||25)){DF.bonusGot=true;mathBonus('def25',DF.stopped);S.defBonusAt=DF.stopped+5;save()}
   if(!DF.adult&&DF.stopped>50&&DF.stopped%3===0){DF.speed*=1.045;DF.gap=Math.max(1250,DF.gap*.93)}
   else if((DF.adult?DF.stopped%4===0:DF.stopped%6===0)){DF.speed*=DF.adult?1.05:1.03;DF.gap=Math.max(DF.adult?1500:1900,DF.gap*(DF.adult?.92:.96))}}
-function defWrong(){DF.jam=performance.now()+2000;sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+function defWrong(){DF.jam=performance.now()+2000;try{if(!DF.adult)skillNudge('m',-.5,'defender')}catch(e){}sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
 function defEnd(){DF.on=false;DF.over=true;DF.active=false;cancelAnimationFrame(DF.raf);removeEventListener('resize',defFit);const m=M(),n=DF.stopped,md=DF.adult?(S.settings.defMode||'adult'):'kids';m.df.bestBy=m.df.bestBy||{kids:m.df.best||0};const best=n>(m.df.bestBy[md]||0);if(md==='kids'){m.df.games++;m.df.scores=(m.df.scores||[]).concat(n).slice(-30);if(best)m.df.best=n}if(best)m.df.bestBy[md]=n;
   const need=capNeed('def',6),full=capFull('def'),win=!full&&n>=need;if(win){lastGame='def'}save();sFan();if(win)confetti();say(['m_defover','num_'+Math.min(n,300),'m_problems']);
   const showDone=()=>ov(`<div class="big-prize">${ART_DEF}</div><h2>Great defending!</h2><p class="mm-score">You stopped <b>${n}</b> equations!</p>${md!=='kids'?`<p>${md==='adult'?'Adult':'Adult extra'} mode</p>`:''}${best&&n>0?'<p class="lvlup">⭐ Your best ever!</p>':`<p>Best: ${m.df.bestBy[md]}</p>`}${win?'<p>You win a prize!</p>':full?`<p>All ${CAP_MAX} treasures earned here!</p>`:n<need?`<p>Stop ${need} to win a prize.</p>`:''}`,
