@@ -2793,7 +2793,7 @@ function newBoard(prompt){
   list.forEach((L,i)=>{const c=i%sz.cols,r=Math.floor(i/sz.cols);const bad=new Set([c>0?colors[i-1]:null,r>0?colors[i-sz.cols]:null,r>0&&c>0?colors[i-sz.cols-1]:null,r>0&&c<sz.cols-1?colors[i-sz.cols+1]:null]);
     const col=pick(TILE_COLS.filter(x=>!bad.has(x)));colors.push(col);
     const t=document.createElement('button');t.className='tile';t.style.setProperty('--tc',col);t.style.setProperty('--tl',mix(col,'#ffffff',.84));t.textContent=disp(L);t.setAttribute('aria-label',L);
-    const hit=()=>{if(F.done||t.classList.contains('found'))return;S.fstat=S.fstat||{};const fs=S.fstat[F.letter]||(S.fstat[F.letter]={h:0,m:0});if(L===F.letter)fs.h++;else fs.m++;try{skillNudge('r',L===F.letter?.25:-1,'find')}catch(e){}
+    const hit=()=>{if(F.done||t.classList.contains('found'))return;S.fstat=S.fstat||{};const fs=S.fstat[F.letter]||(S.fstat[F.letter]={h:0,m:0});if(L===F.letter)fs.h++;else fs.m++;try{skillAdd('r','find',L===F.letter,.5,'find')}catch(e){}
       if(L===F.letter){t.classList.add('found');sPop();F.left--;if(F.left===0)findWin();else say('n_'+L);}
       else{t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake','used-wrong');sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}const bd=$('#board');bd.classList.remove('nudge');void bd.offsetWidth;bd.classList.add('nudge');F.strikes++;renderStrikes();if(F.strikes>=3)strikeOut(L);else say('n_'+L)}};t.onpointerdown=e=>{e.preventDefault();t._pd=performance.now();hit()};t.onclick=()=>{if(performance.now()-(t._pd||-9e9)>900)hit()};
     bd.appendChild(t)});
@@ -3581,7 +3581,7 @@ const wtNumsReady=()=>!S.wtNums&&wtLetterCount()>=13;
 function wtNumsOn(){S.wtNums=1;S.wtNumSeen=1;S.wtPool.push('1','2','3');S.wtNextNum=false;S.bonus=(S.bonus||0)+1;save()}
 function wtWeight(L){if(L===WT.letter&&S.wtPool.length>1)return 0;const s=(S.wstat||{})[L];if(!s||s.n<2)return L===S.wtNewest?1.6:1.2;const h=s.hist.slice(-6),r=h.reduce((a,b)=>a+b,0)/h.length;let w=1;if(s.streak>=6)w=.4;else if(s.streak>=3)w=.7;if(r<.5)w=1.8;return w}
 function wtPick(){wtInitPool();if(WT.newLetter&&S.wtPool.includes(WT.newLetter)){const n=WT.newLetter;WT.newLetter=null;return n}const p=S.wtPool;return wpick(p,wtWeight)}
-function wtRecord(L,ok){S.wtDrawn=(S.wtDrawn||0)+1;const s=wtStat(L);s.n++;if(ok){s.ok++;s.streak++}else s.streak=0;s.hist=s.hist.concat(ok?1:0).slice(-12);try{skillNudge('r',ok?.25:-.5,'write')}catch(e){}S.wtHist=(S.wtHist||[]).concat(ok?1:0).slice(-30);wtMaybeGrow();save()}
+function wtRecord(L,ok){S.wtDrawn=(S.wtDrawn||0)+1;const s=wtStat(L);s.n++;if(ok){s.ok++;s.streak++}else s.streak=0;s.hist=s.hist.concat(ok?1:0).slice(-12);try{skillAdd('r','write',ok,.5,'write')}catch(e){}S.wtHist=(S.wtHist||[]).concat(ok?1:0).slice(-30);wtMaybeGrow();save()}
 function wtHud(){starRow($('#wPips'),wNeed(),WT.count);const c=$('#wCount');if(c)c.innerHTML=capCount('write')}
 function startWrite(){const r=S.wtRun;WT={count:r?r.count:0};wtInitPool();show('write');wtHud();if(wtNumsReady()){wtNumsPopup();return}writeNext()}
 /* Write It mixes tracing and writing on their own. Writing on their own starts once tracing is solid on most letters,
@@ -4163,8 +4163,8 @@ const SK_INFO={r:{0:['Enjoys picture books; may know a few letters','',''],100:[
 /* typical starting points by age (before any check) */
 const SK_AGE={r:{3:90,4:170,5:260,6:350,7:440,8:510,9:570,10:620,11:670,12:720},m:{3:90,4:170,5:250,6:330,7:410,8:480,9:550,10:600,11:650,12:700}};
 /* how hard each kind of game item is on the scale */
-const SK_FAR=150;
-const SK_D={find:130,add5:235,add10:330,sub10:390,sub5:330,st1:450,st2:520,st3:580,st4:650,st5:720};
+const SK_FAR=150,SK_S=45,SK_C=45*Math.log(3);
+const SK_D={find:130,write:150,add5:235,add10:330,sub10:390,sub5:330,st1:450,st2:520,st3:580,st4:650,st5:720};
 /* the old 0-100 practice-check numbers and the new scale, matched point for point */
 const SK_MAP={r:[[0,60],[12,170],[22,230],[36,290],[50,360],[62,410],[70,450],[86,560],[100,680]],m:[[0,60],[10,140],[18,220],[28,280],[38,340],[48,400],[58,440],[68,500],[76,550],[86,600],[94,640],[100,680]]};
 function skFromOld(dom,v){const A=SK_MAP[dom];if(v<=A[0][0])return A[0][1];for(let i=1;i<A.length;i++)if(v<=A[i][0]){const [a,b]=A[i-1],[c,d]=A[i];return b+(d-b)*(v-a)/(c-a)}return A[A.length-1][1]+(v-100)*3}
@@ -4192,18 +4192,20 @@ skillAdd=(dom,what,ok,w=1,src)=>{const d=typeof what==='number'?what:SK_D[what];
   k.log=(k.log||[]).concat([[Math.round(Date.now()/36e5),dom,src||String(what),Math.round(d),Math.round(s.v),ok?1:0]]).slice(-800);
   /* far too easy or far too hard for this player (more than 150 away): the answer says nothing new, so the score does not move.
      A strong reader breezing through Find It gains nothing, and one mis-tap there costs nothing. */
+  /* The rule (Dec 2026): children should get about 75% right. An item at the child's level is expected right 75% of the time,
+     so a right answer there earns 1 part and a miss costs 3 parts: at exactly 75% right the score holds still, above it the score climbs,
+     below it the score holds or drops. Easier items are expected right more often, so they earn less and cost more; harder items the reverse.
+     Safeguards: (1) items more than 150 away from the child (far too easy or far too hard) change nothing, so a strong reader gains nothing in Find It;
+     (2) a miss on an easy item never costs more than a miss at the child's own level (slips happen);
+     (3) the step size shrinks as a child answers more, and stays small (at most about 9 points for one miss, usually 2 to 4). */
   const gap=d-s.v,v0=s.v;let note='';
-  if(gap<-SK_FAR||gap>SK_FAR){const easy=gap<0,dv=easy?(ok?.25:-1):(ok?1:-.25);s.v=Math.max(0,Math.min(1000,s.v+dv));note=easy?(ok?'easy for this player: tiny gain':'easy one missed: small loss'):(ok?'far too hard, but right: small gain':'far too hard: tiny loss')}
-  else{const P=.2+.8/(1+Math.exp(gap/50)),K=Math.max(2.5,14/Math.sqrt(1+s.n/25))*w;s.v=Math.max(0,Math.min(1000,s.v+K*((ok?1:0)-P)));s.n++;
-    if(ok&&P>.85)note='expected to get this right: small gain';else if(!ok&&P<.35)note='a hard one: small loss';else if(ok&&P<.4)note='a hard one right: big gain';else if(!ok&&P>.8)note='an easy one missed: bigger loss'}
+  if(gap<-SK_FAR){note='far too easy for this player: no change'}else if(gap>SK_FAR){note='far too hard for this player: no change'}
+  else{const P=1/(1+Math.exp((gap-SK_C)/SK_S)),K=Math.max(3,12/Math.sqrt(1+s.n/40))*w;let dv=K*((ok?1:0)-Math.min(P,.75));/* a slip on an easy item costs no more than a miss at the child's level */
+    s.v=Math.max(0,Math.min(1000,s.v+dv));s.n++;
+    if(ok&&P>.9)note='expected to get this right: tiny gain';else if(!ok&&P<.5)note='a hard one: small loss';else if(ok&&P<.6)note='a hard one right: bigger gain';else if(!ok&&P>.9)note='an easy one missed: bigger loss';else note=`expected ${Math.round(P*100)}% right`}
   try{skHud(dom,s.v-v0,ok,d,src||String(what),note)}catch(e){}
   const day=dayKey(new Date()),last=k.h[k.h.length-1];if(last&&last.d===day){last.r=Math.round(k.r.v);last.m=Math.round(k.m.v)}else{k.h.push({d:day,r:Math.round(k.r.v),m:Math.round(k.m.v)});if(k.h.length>400)k.h.splice(0,k.h.length-400)}
   skUnlock()};
-/* a small fixed move for one find or miss (Find It, Word Spotter): finds add a little, misses take away more */
-function skillNudge(dom,dv,src){if(!S)return;const k=SK(),s=k[dom],v0=s.v;s.v=Math.max(0,Math.min(1000,s.v+dv));
-  k.log=(k.log||[]).concat([[Math.round(Date.now()/36e5),dom,src,0,Math.round(v0),dv>0?1:0]]).slice(-800);
-  try{skHud(dom,s.v-v0,dv>0,null,src,dv>0?'found one: small gain':'missed one: small loss')}catch(e){}
-  const day=dayKey(new Date()),last=k.h[k.h.length-1];if(last&&last.d===day){last.r=Math.round(k.r.v);last.m=Math.round(k.m.v)}else k.h.push({d:day,r:Math.round(k.r.v),m:Math.round(k.m.v)});skUnlock()}
 /* scores open games (never close them) */
 function skUnlock(){const r=S.sk.r.v,m=S.sk.m.v;
   if(r>=300&&!S.fillOn){S.fillOn=1;S.fillSeen=1}
@@ -6260,9 +6262,9 @@ function spotDraw(){const P=SPS(),c=P.cur,L=SPOT_LV[P.lv];lvNavDraw('#spotLv',P.
   document.querySelectorAll('#spotGrid .spot-t').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();spotTap(+b.dataset.i,b)}})}
 function spotMiss(){const c=SPS().cur,m=$('#spotMiss');if(m&&c)m.innerHTML=[0,1,2].map(i=>`<span class="xs${i<c.miss?' on':''}">✕</span>`).join('')}
 function spotTap(i,b){const P=SPS(),c=P.cur;if(SP.busy||c.got.includes(i))return;ac();
-  if(c.tiles[i]===c.w){c.got.push(i);b.classList.add('got');try{skillNudge('r',.5,'spotter')}catch(e){}tierSfx(1,0);save();const left=c.tiles.filter(x=>x===c.w).length-c.got.length;$('#spotLeft').textContent=left?`Find ${left} more`:'You found them all!';
+  if(c.tiles[i]===c.w){c.got.push(i);b.classList.add('got');try{skillAdd('r',230+P.lv*20,true,.5,'spotter')}catch(e){}tierSfx(1,0);save();const left=c.tiles.filter(x=>x===c.w).length-c.got.length;$('#spotLeft').textContent=left?`Find ${left} more`:'You found them all!';
     if(!left)spotDone();else say(['ww_'+c.w.toLowerCase()]);return}
-  c.miss++;P.miss=(P.miss||0)+1;try{skillNudge('r',-1.5,'spotter')}catch(e){}save();sOops();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');spotMiss();
+  c.miss++;P.miss=(P.miss||0)+1;try{skillAdd('r',230+P.lv*20,false,.5,'spotter')}catch(e){}save();sOops();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');spotMiss();
   /* 3 misses: this word starts over on a fresh board (it does not count toward the prize) */
   if(c.miss>=SPOT_MISS){SP.busy=true;P.acc.push([0,SPOT_MISS+c.tiles.filter(x=>x===c.w).length-c.got.length]);P.acc=P.acc.slice(-40);P.cur=null;spotRound();save();setTimeout(()=>{if(cur!=='spot'){SP.busy=false;return}say('swg_again');ov(`<div class="big-prize">🔎</div><h2>Three misses!</h2><p>Let’s start a new round with a new word.</p>`,[{label:'New word ▶',cls:'green big',fn:()=>{SP.busy=false;if(cur==='spot'){spotDraw();spotSay(false)}}}])},700);return}
   /* show the word again after a wrong tap */
@@ -7918,7 +7920,7 @@ function defRight(str){const now=performance.now();if(now<DF.jam)return;const tg
   DF.shots.push({q:tgt,x0:DF.W/2,y0:DF.H-36,x:DF.W/2,y:DF.H-36,t:now});sweep(300,900,.3,'triangle',.06);DF.stopped++;if(!DF.adult){const add=mRecord(tgt,true,now-tgt.t0);if(add!=null)lvToast('Level up! Harder problems are coming!')}say(vary('m_ok',6));if(!DF.adult&&!DF.bonusGot&&DF.stopped===(S.defBonusAt||25)){DF.bonusGot=true;mathBonus('def25',DF.stopped);S.defBonusAt=DF.stopped+5;save()}
   if(!DF.adult&&DF.stopped>50&&DF.stopped%3===0){DF.speed*=1.045;DF.gap=Math.max(1250,DF.gap*.93)}
   else if((DF.adult?DF.stopped%4===0:DF.stopped%6===0)){DF.speed*=DF.adult?1.05:1.03;DF.gap=Math.max(DF.adult?1500:1900,DF.gap*(DF.adult?.92:.96))}}
-function defWrong(){DF.jam=performance.now()+2000;try{if(!DF.adult)skillNudge('m',-.5,'defender')}catch(e){}sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+function defWrong(){DF.jam=performance.now()+2000;sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
 function defEnd(){DF.on=false;DF.over=true;DF.active=false;cancelAnimationFrame(DF.raf);removeEventListener('resize',defFit);const m=M(),n=DF.stopped,md=DF.adult?(S.settings.defMode||'adult'):'kids';m.df.bestBy=m.df.bestBy||{kids:m.df.best||0};const best=n>(m.df.bestBy[md]||0);if(md==='kids'){m.df.games++;m.df.scores=(m.df.scores||[]).concat(n).slice(-30);if(best)m.df.best=n}if(best)m.df.bestBy[md]=n;
   const need=capNeed('def',6),full=capFull('def'),win=!full&&n>=need;if(win){lastGame='def'}save();sFan();if(win)confetti();say(['m_defover','num_'+Math.min(n,300),'m_problems']);
   const showDone=()=>ov(`<div class="big-prize">${ART_DEF}</div><h2>Great defending!</h2><p class="mm-score">You stopped <b>${n}</b> equations!</p>${md!=='kids'?`<p>${md==='adult'?'Adult':'Adult extra'} mode</p>`:''}${best&&n>0?'<p class="lvlup">⭐ Your best ever!</p>':`<p>Best: ${m.df.bestBy[md]}</p>`}${win?'<p>You win a prize!</p>':full?`<p>All ${CAP_MAX} treasures earned here!</p>`:n<need?`<p>Stop ${need} to win a prize.</p>`:''}`,
