@@ -74,7 +74,7 @@ def route(k):
     if m: return f'v/f{m.group(1)}_{int(m.group(2)) // 72}.js'
     m = re.match(r'^wm_(\d)_(\d+)$', k)
     if m: return f'v/m{m.group(1)}_{int(m.group(2)) // 120}.js'
-    m = re.match(r'^stq_(.+)_\d+$', k)
+    m = re.match(r'^stq_(.+)_\d+$', k) or re.match(r'^sa_(.+)_\d+_\d+$', k)
     if m: return f'v/sw_{m.group(1)}.js'
     if re.match(r'^(cons_|wm[yn]\d)', k): return 'v/misc.js'
     if re.match(r'^(mc_|ln_)', k): return 'v/mc.js'
