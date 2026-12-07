@@ -86,6 +86,21 @@ async def main():
             pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(1500)
             X = lambda c: pg.evaluate('c=>window.__LG.ev(c)', c)
+            # ---------- rating safeguards: every rating table must be sane, so no game can quietly drain or inflate scores
+            r = await X('''(()=>{const bad=[];const inc=(nm,a)=>{for(let i=1;i<a.length;i++)if(!(a[i]>a[i-1]))bad.push(nm+' level '+(i+1)+' not harder than level '+i);a.forEach((d,i)=>{if(!(d>=50&&d<=1000))bad.push(nm+' level '+(i+1)+' rating '+d+' off the scale')})};
+              inc('Fill It In',ADV_D.fill);inc("What's That Word",ADV_D.mean);inc('Story Time',[1,2,3,4,5].map(l=>SK_D['st'+l]));inc('Write It',WF_D);
+              Object.entries(SKL_GAMES).forEach(([g,G])=>{try{const ds=G.ds();if(!ds.length||ds.some(d=>!isFinite(d)))bad.push(g+' has missing ratings')}catch(e){bad.push(g+' ratings fail: '+e.message)}});
+              /* every scoring game has a weight and a name in the score log */
+              ['find','spotter','sound','write','math','train','fill','mean','story','mys'].forEach(g=>{if(SK_W[g]==null)bad.push(g+' has no weight');if(!SK_LBL[g])bad.push(g+' has no log name')});
+              /* the math ladder: + to 10 < − to 20 < 2-digit < ×2 < ×3 < ×5 < ×6+ */
+              const L=[skMathD(3,4,'+'),skMathD(17,9,'-'),skMathD(15,19,'+'),skMathD(2,7,'*'),skMathD(3,7,'*'),skMathD(5,7,'*'),skMathD(7,8,'*')];for(let i=1;i<L.length;i++)if(!(L[i]>L[i-1]))bad.push('math ladder step '+i+' out of order ('+L.join(',')+')');
+              /* at a level's own rating, a right answer must earn about a third of what a miss costs (the 75% rule) */
+              const P=1/(1+Math.exp((0-SK_C)/SK_S));if(Math.abs(P-.75)>.01)bad.push('expected % at your own level is '+Math.round(P*100)+', not 75');
+              return bad})()''')
+            check(not r, f'Ratings: tables are in order and on the scale {r[:4]}')
+            # the score log records every scored answer with the expected chance and the change
+            r = await X("(()=>{prof().kind='kid';const k=SK(),n=(k.log||[]).length,v=k.r.v;k.r.v=300;skillAdd('r',300,true,1,'fill',4);skillAdd('r',300,false,1,'fill',4);const L=k.log.slice(-2);k.r.v=v;prof().kind='test';return [k.log.length-n,L.map(e=>[e[7],e[6]])]})()")
+            check(r[0] == 2 and all(e[0] > 0 for e in r[1]) and r[1][0][1] > 0 > r[1][1][1], f'Score log: answers recorded with expected % and change {r}')
             # a Mythic is only given when its goal is done (the test profile is exempt, so the checks below use it)
             await X("closeOv();prof().kind='kid';S.capP=S.capP||{};S.capP.mad=10;S.eggGiven=0;S.owned=S.owned.filter(x=>x!=='dragonegg.gold.plain');superReward(()=>{},'egg')")
             check(not await X("S.owned.includes('dragonegg.gold.plain')"), 'Mythic guard: no Dragon Egg without 50 Mad Math Minute treasures')
