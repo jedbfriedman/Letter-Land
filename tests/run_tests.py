@@ -101,6 +101,12 @@ async def main():
             # the score log records every scored answer with the expected chance and the change
             r = await X("(()=>{prof().kind='kid';const k=SK(),n=(k.log||[]).length,v=k.r.v;k.r.v=300;skillAdd('r',300,true,1,'fill',4);skillAdd('r',300,false,1,'fill',4);const L=k.log.slice(-2);k.r.v=v;prof().kind='test';return [k.log.length-n,L.map(e=>[e[7],e[6]])]})()")
             check(r[0] == 2 and all(e[0] > 0 for e in r[1]) and r[1][0][1] > 0 > r[1][1][1], f'Score log: answers recorded with expected % and change {r}')
+            # the 80% rule: Fill It In / What's That Word strikes and the Story Time level are set so about 80% of rounds are won
+            r = await X("""(()=>{const k=SK(),out=[];for(const v of [350,480,580,720]){k.r.v=v;k.r.n=500;for(const m of ['fill','mean']){advS(m).lv=sklPick('r',ADV_D[m],4);AV.mx=null;AV.ok=0;AV.strikes=0;const x=advMaxX(m);out.push([m,v,x,+advWinP(m,x).toFixed(2)])}
+              const L=stPickLv([1,2,3,4,5].map(l=>SK_D['st'+l]));if(v>=480)out.push(['story',v,L+1,+stPassP(sklP('r',SK_D['st'+(L+1)],L?4:3)).toFixed(2)])}return out})()""")
+            check(all(e[3] >= .8 and (e[0] == 'story' or 3 <= e[2] <= 10) for e in r), f'80% rule: strikes and story level give 80%+ round wins {r}')
+            r = await X("(()=>{const k=SK();k.r.v=800;k.r.n=500;const v0=k.r.v;skillAdd('r',660,false,1,'fill',4);return [k.r.v===v0,k.log[k.log.length-1][8]]})()")
+            check(r[0], f'Too-easy items: a miss costs nothing when a right answer would earn under 0.1 {r}')
             # a Mythic is only given when its goal is done (the test profile is exempt, so the checks below use it)
             await X("closeOv();prof().kind='kid';S.capP=S.capP||{};S.capP.mad=10;S.eggGiven=0;S.owned=S.owned.filter(x=>x!=='dragonegg.gold.plain');superReward(()=>{},'egg')")
             check(not await X("S.owned.includes('dragonegg.gold.plain')"), 'Mythic guard: no Dragon Egg without 50 Mad Math Minute treasures')
@@ -138,7 +144,7 @@ async def main():
             check(await X("!MPV.run||MPV.run.goaled") and not errs, f'Marble Playground: the example run reaches the goal {errs[:1]}')
             await X("mpClose();closeOv()")
             # Word Spotter: tapping every copy 5 times wins a prize
-            errs.clear(); await X("closeOv();S.spot=null;startSpot(true)"); await pg.wait_for_timeout(400)
+            errs.clear(); await X("closeOv();S.spot=null;S.sklMan=Object.assign(S.sklMan||{},{spot:1});startSpot(true)"); await pg.wait_for_timeout(400)
             for _ in range(5):
                 await X("(()=>{const c=SPS().cur;document.querySelectorAll('#spotGrid .spot-t').forEach((b,i)=>{if(c.tiles[i]===c.w)b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))})})()"); await pg.wait_for_timeout(400)
                 for _w in range(40):

@@ -1012,6 +1012,7 @@ body.lockscroll #main{overflow:hidden!important;overscroll-behavior:none;touch-a
 .bigletter.wd{font-size:clamp(84px,24vw,190px);letter-spacing:.03em}
 .bigletter.wd4{font-size:clamp(64px,17vw,150px)}
 .so-hud{position:relative;padding-right:118px}#s-fill .pip{width:30px;height:30px}#s-fill .xs{width:30px;height:30px;font-size:18px}
+#s-fill .strikes.many{gap:3px;flex-wrap:wrap;max-width:150px;justify-content:flex-end}#s-fill .strikes.many .xs{width:22px;height:22px;font-size:13px}#s-fill .strikes.lots .xs{width:19px;height:19px;font-size:11px}@media (min-width:600px){#s-fill .strikes.many{max-width:none;flex-wrap:nowrap}}
 .so-count{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:3px 12px 3px 6px;box-shadow:0 3px 0 rgba(0,0,0,.12);font-family:var(--display);font-size:22px;color:var(--ink)}
 .so-count svg{width:38px;height:30px;display:block}
 .so-count small{font-size:15px;opacity:.7}
@@ -3586,7 +3587,7 @@ const WT_NUM={
   '0':['M60 15 C22 15 22 125 60 125 C98 125 98 15 60 15'],
   '1':['M60 15 L60 125'],
   '2':['M30 42 C30 6 92 6 90 42 C88 66 54 90 28 125 H94'],
-  '3':['M30 32 C38 6 92 8 88 40 C86 62 68 68 54 68 C74 68 94 78 92 100 C90 134 38 134 28 108'],
+  '3':['M40 30 C46 8 86 10 84 40 C82 60 70 67 58 68 C74 68 88 78 86 100 C84 130 48 132 40 112'],/* Dec 8: narrower, shorter ends on the left */
   '4':['M30 15 V82 H88','M74 15 V125'],
   '5':['M38 15 L35 62 C50 50 92 50 92 88 C92 130 42 134 28 108','M38 15 H88'],
   '6':['M84 24 C64 6 28 22 28 80 C28 132 92 132 92 92 C92 56 34 56 30 88'],
@@ -3818,7 +3819,7 @@ const WF_EASE={S:1,s:1.3,e:1.35,E:1.3,F:1.25,f:1.25,R:1.2,q:1.3,p:1.25,j:1.25,x:
 /* other accepted ways to write a letter (each is a full set of lines, in order) */
 const WF_ALT={
   '8':[['M60 66 C38 74 34 90 36 102 C40 130 84 130 86 102 C88 84 72 72 60 66 C42 58 36 46 38 34 C42 8 84 8 86 34 C88 50 74 60 60 66']],/* start in the middle, down and around the bottom, up through the middle, around the top */
-  '3':[['M30 24 C52 10 90 12 88 38 C86 60 60 66 32 68 C64 68 92 76 90 100 C88 130 46 134 28 118']],/* flatter top and bottom; middle comes out to the left edge */
+  '3':[['M38 24 C56 10 86 12 84 38 C82 60 62 66 42 68 C66 68 88 76 86 100 C84 128 52 134 38 118']],/* flatter top and bottom; middle comes out to the left edge */
   'p':[['M32 70 L32 158','M32 158 L32 98 C32 64 88 64 88 97 C88 132 32 132 32 108']],/* bowl started from the bottom of the line */
   'a':[['M84 82 C72 62 32 64 32 97 C32 132 80 130 84 104 L84 70','M84 70 L84 116 C84 128 94 128 98 118']],/* tail curling up at the bottom */
   '2':[['M30 46 C32 14 90 14 90 46 C88 70 54 90 28 125 H94']]};
@@ -4220,9 +4221,14 @@ const SK_K=4,SK_NEWN=200;
    toward the truth (up to ±60) and it is flagged in the grown-ups' score log, so a mis-rated level can't quietly drain or inflate scores. */
 const SK_CALK='llCal1';let SKCAL=null;function skCalDB(){if(!SKCAL){try{SKCAL=JSON.parse(localStorage.getItem(SK_CALK)||'{}')}catch(e){SKCAL={}}}return SKCAL}
 const skCalKey=(src,d)=>src+'|'+Math.round(d/25)*25;
-function skCalOff(src,d){const c=skCalDB()[skCalKey(src,d)];if(!c||c[0]<30)return 0;const gap=(c[1]-c[2])/c[0];return Math.max(-60,Math.min(60,260*gap*c[0]/(c[0]+40)))}
-function skCalAdd(src,d,P,ok){try{if(prof().kind==='test')return;const db=skCalDB(),key=skCalKey(src,d),c=db[key]||(db[key]=[0,0,0]);c[0]++;c[1]+=P;c[2]+=ok?1:0;localStorage.setItem(SK_CALK,JSON.stringify(db))}catch(e){}}
-function skCalFlags(){return Object.entries(skCalDB()).filter(([k,c])=>c[0]>=30&&Math.abs(c[1]-c[2])/c[0]>=.08).map(([k,c])=>{const [src,band]=k.split('|');return {src,band:+band,n:c[0],exp:c[1]/c[0],act:c[2]/c[0],off:skCalOff(src,+band)}}).sort((a,b)=>Math.abs(b.exp-b.act)-Math.abs(a.exp-a.act))}
+/* Dec 8 2026: on-device rating correction turned OFF. One child's answers can't tell us an item is mis-rated (it only shows what she is good or bad at);
+   that would need answers pooled from many players on a server. Kept as a stub so old saved data is harmless. */
+function skCalOff(){return 0}
+function skCalOffOld(src,d){const c=skCalDB()[skCalKey(src,d)];if(!c||c[0]<30)return 0;const gap=(c[1]-c[2])/c[0];return Math.max(-60,Math.min(60,260*gap*c[0]/(c[0]+40)))}
+function skCalAdd(){}
+function skCalAddOld(src,d,P,ok){try{if(prof().kind==='test')return;const db=skCalDB(),key=skCalKey(src,d),c=db[key]||(db[key]=[0,0,0]);c[0]++;c[1]+=P;c[2]+=ok?1:0;localStorage.setItem(SK_CALK,JSON.stringify(db))}catch(e){}}
+function skCalFlags(){return []}
+function skCalFlagsOld(){return Object.entries(skCalDB()).filter(([k,c])=>c[0]>=30&&Math.abs(c[1]-c[2])/c[0]>=.08).map(([k,c])=>{const [src,band]=k.split('|');return {src,band:+band,n:c[0],exp:c[1]/c[0],act:c[2]/c[0],off:skCalOff(src,+band)}}).sort((a,b)=>Math.abs(b.exp-b.act)-Math.abs(a.exp-a.act))}
 const SK_GAINCAP={write:1,find:.5,spotter:.75};
 const SK_W={mys:2.5,find:.15,spotter:.25,sound:.4,write:.3,math:.5,train:.6,time:.8,fill:1.2,mean:1.2,story:1.5};
 const SK_FAR=150,SK_S=45,SK_C=45*Math.log(3);
@@ -4264,6 +4270,9 @@ skillAdd=(dom,what,ok,w=1,src,nOpt=0)=>{let d=typeof what==='number'?what:SK_D[w
   /* Points depend only on the item's rating vs the child's score (and the game's weight) — never on when or how long they've played.
      The one exception: brand-new players move 50% faster at first, easing to normal over their first 200 answers, so they find their level sooner. */
   let P=null,dv=0;
+  if(!note){const g=nOpt>1?1/nOpt:0;P=g+(1-g)/(1+Math.exp((gap-SK_C)/SK_S));const K=SK_K*(1+.5*Math.max(0,1-s.n/SK_NEWN))*w*(SK_W[src]??1);
+    /* if a right answer here would earn less than 0.1, a wrong one costs nothing either (Dec 8 2026) */
+    let up=K*(1-P);if(SK_GAINCAP[src]!=null)up=Math.min(up,SK_GAINCAP[src]);if(up<.1)note='too easy for this player to count: no change'}
   if(!note){const g=nOpt>1?1/nOpt:0;P=g+(1-g)/(1+Math.exp((gap-SK_C)/SK_S));const K=SK_K*(1+.5*Math.max(0,1-s.n/SK_NEWN))*w*(SK_W[src]??1);dv=K*((ok?1:0)-P);/* quick, easy games (writing a letter, tapping a letter) can add at most a small amount per answer */if(dv>0&&SK_GAINCAP[src]!=null)dv=Math.min(dv,SK_GAINCAP[src]);
     s.v=Math.max(0,Math.min(1000,s.v+dv));s.n++;
     note=`expected ${Math.round(P*100)}% right · ${SK_LBL[src]||src} counts ×${(w*(SK_W[src]??1)).toFixed(2)}${cal?` · rating corrected ${cal>0?'+':''}${Math.round(cal)} from play`:''}`;skCalAdd(src||String(what),d0,P,ok)}
@@ -5972,11 +5981,11 @@ function stDone(stopped){const s=SB.s,T=STS(),rec=T.st[s.id],got=SB.right,n=SB.q
        (3) 90%+ right on first tries over the last 60 questions here, (4) the literacy score has reached within 60 points of the next level's rating. */
     if(s.lv>=stLevel()){const ah=((T.acc||{})[s.lv]||[]).slice(-60),pct=ah.length?ah.reduce((a,b)=>a+b,0)/ah.length:0,H=((T.stH||(T.stH={}))[s.lv]||(T.stH[s.lv]=[]));H.push(1);if(H.length>20)H.shift();
       const last8=H.slice(-8),nx=SK_D['st'+(T.lv+1)]||9999;
-      if(T.lv<ST_MAXLV&&H.length>=8&&last8.every(x=>x===1)&&ah.length>=60&&pct>=.9&&skillScore('r')>=nx-60){T.lv++;T.good=0;setTimeout(()=>say('sty_up'),2200)}}save();
+      if(!SKL_ON()&&T.lv<ST_MAXLV&&H.length>=8&&last8.every(x=>x===1)&&ah.length>=60&&pct>=.9&&skillScore('r')>=nx-60){T.lv++;T.good=0;setTimeout(()=>say('sty_up'),2200)}}save();
     sFan();try{confetti()}catch(e){}lastGame='story';const head=`<div class="sb-big">📚</div><h2>${got} out of ${n}!</h2><p>You really understood <b>${esc(s.t)}</b>.</p>`;
     if(!capWin('story',()=>{say(['sty_pass']);ov(head,[{label:'Pick my prize',cls:'yellow big',fn:()=>show('shop')},{brk:1},{label:'Next story',cls:'green',fn:()=>startStory()}])})){save();say('sty_pass');ov(head,[{label:'Next story',cls:'green big',fn:()=>startStory()},{brk:1},homeBtn])}return}
   /* two rough rounds on a brand-new story in a row: a step easier */
-  T.fails=(T.fails||0)+1;T.good=0;{const h=(T.acc||{})[s.lv]||[],pct=h.length?h.reduce((a,b)=>a+b,0)/h.length:1;/* struggling: three rough rounds, or under 55% right on first tries over 15+ questions */if((T.fails>=3||(h.length>=15&&pct<.55))&&T.lv>1){T.lv--;T.fails=0;T.cur=null}}save();sOops();say(stopped?'sty_stop':'sty_retry');
+  T.fails=(T.fails||0)+1;T.good=0;{const h=(T.acc||{})[s.lv]||[],pct=h.length?h.reduce((a,b)=>a+b,0)/h.length:1;/* struggling: three rough rounds, or under 55% right on first tries over 15+ questions */if(!SKL_ON()&&(T.fails>=3||(h.length>=15&&pct<.55))&&T.lv>1){T.lv--;T.fails=0;T.cur=null}}save();sOops();say(stopped?'sty_stop':'sty_retry');
   ov(`<div class="sb-big">📖</div><h2>${stopped?'Three misses':`${got} out of ${n}`}</h2><p>${stopped?'Read the story again, then you\'ll get new questions.':'You need 8 to finish this story. Read it again, and you\'ll get new questions!'}</p>`,[{label:'Read it again',cls:'green big',fn:()=>{SB.page=0;SB.mode='read';stHud();stPaginate();stBook()}},{brk:1},homeBtn])}
 /* progress report lines */
 function progStory(){const T=S.story;if(!T||!T.n)return '';const rows=Object.entries(ST_TYPE).filter(([k])=>T.ty[k]&&T.ty[k][0]).map(([k,nm])=>{const [n,ok]=T.ty[k];return `<div class="pg-row"><b>${nm}</b><span>${Math.round(ok/n*100)}% of ${n}</span></div>`}).join('');
@@ -8523,9 +8532,20 @@ function advPick(m){const a=advS(m),B=advBank(m);let lv=Math.min(a.lv,B.length-1
   return{lv,i:q.shift()}}
 const ADV_MATH_OK=480,ADV_MATHW=new Set('divide multiply subtract double math graph tally total half fraction sum remainder even odd octagon pentagon rectangle perimeter area sphere symmetrical distribute quotient product difference digit estimate'.split(' '));
 function advHud(){const m=AV.mode;$('#fiPips').innerHTML=Array.from({length:advNeed(m)},(_,i)=>`<span class="pip${i<AV.ok?' on':''}"></span>`).join('');
-  $('#fiStrikes').innerHTML=[...Array(advMaxX(m)).keys()].map(i=>`<span class="xs${i<AV.strikes?' on':''}">✕</span>`).join('');$('#fiCount').innerHTML=capCount(m)}
+  {const X=advMaxX(m),el=$('#fiStrikes');el.classList.toggle('many',X>5);el.classList.toggle('lots',X>7)}$('#fiStrikes').innerHTML=[...Array(advMaxX(m)).keys()].map(i=>`<span class="xs${i<AV.strikes?' on':''}">✕</span>`).join('');$('#fiCount').innerHTML=capCount(m)}
 /* level 5 allows 5 mistakes; every other level allows 3 */
-function advMaxX(m){return advS(m).lv===4?5:3}
+/* Strikes allowed in a Fill It In / What's That Word round: enough that the child wins about 80% of rounds at her level.
+   p = her chance of a first-try right answer here (from the literacy score, each word's rating and the number of choices).
+   After a miss she tries the same question again with that choice gone; we assume she is part guessing then (30% better than a pure guess).
+   The round is won when she gets the needed number right before running out of strikes. Fixed for the whole round (set when it starts). */
+const ADV_WIN=.8;
+function advStrikeDist(p,n){/* misses on one question */const d=[p];let reach=1-p;for(let r=n-1;r>=1&&reach>1e-6;r--){const q=r<=1?1:1/r+(1-1/r)*.3;d.push(reach*q);reach*=1-q}return d}
+function advWinP(m,X){const a=advS(m),B=advBank(m),lv=Math.min(a.lv,B.length-1),L=B[lv]||[];if(!L.length)return 1;let tot=null;
+  /* average the one-question miss distribution over this level's words */
+  L.forEach(it=>{const n=1+(it[2]||[]).length,p=sklP('r',advItemD(m,{lv,a:it[1]}),n),d=advStrikeDist(p,n);if(!tot)tot=[];d.forEach((x,i)=>tot[i]=(tot[i]||0)+x/L.length)});
+  const N=advNeed(m);let dist=[1];for(let k=0;k<N;k++){const nd=[];dist.forEach((x,i)=>tot.forEach((y,j)=>{if(i+j<X)nd[i+j]=(nd[i+j]||0)+x*y}));dist=nd}
+  return dist.reduce((s,x)=>s+(x||0),0)}
+function advMaxX(m){if(AV.mx==null||AV.mxM!==m||(AV.ok===0&&AV.strikes===0)){let X=3;try{while(X<10&&advWinP(m,X)<ADV_WIN)X++}catch(e){}AV.mx=X;AV.mxM=m}return AV.mx}
 function startAdv(m){advS(m);sklSync(m);if(AV.mode!==m){AV.ok=0;AV.strikes=0}AV.mode=m;loadRV();AV.it=null;AV.busy=false;show('fill');$('#title').textContent=ADV_NAME[m];$('#s-fill').dataset.mode=m;$('#fiQ').innerHTML='';$('#fiOpts').innerHTML='';advHud();
   advNext()}
 const advKey=()=>(AV.mode==='fill'?'fi_':'wm_')+AV.it.lv+'_'+AV.it.i;
@@ -8702,7 +8722,8 @@ function showProgress(){const me=prof(),pt=S.pt||{},days=[];for(let i=6;i>=0;i--
    Every game (except Time Teller and That's Puzzling) has a rating for each of its levels on the literacy or math scale.
    When a game starts, it opens at the level whose items the child is expected to get right about 75-80% of the time.
    Doing well raises the score, which moves the child up; struggling lowers it, which moves them down. */
-const SKL_ON=()=>{try{return prof().kind==='test'||!!S.sklOn}catch(e){return false}};
+/* Dec 8 2026: score-chosen levels are on for every player (a tester's hand-picked level still sticks on the test profile) */
+const SKL_ON=()=>true;
 const SKL_TARGET=.77;
 function sklP(dom,d,nOpt){const th=skillScore(dom),g=nOpt>1?1/nOpt:0;return g+(1-g)/(1+Math.exp((d-th-SK_C)/SK_S))}
 /* the level (index) whose expected success is closest to the target */
@@ -8711,18 +8732,23 @@ function sklMtD(L){const m=MTS(),keep=m.lv;let t=0,n=0;try{m.lv=L;for(let i=0;i<
 const SKL_GAMES={
   fill:{dom:'r',ds:()=>ADV_D.fill,n:4,get:()=>advS('fill').lv,set:v=>{const a=advS('fill');a.lv=v;a.since=0;a.hist=[]}},
   mean:{dom:'r',ds:()=>ADV_D.mean,n:4,get:()=>advS('mean').lv,set:v=>{const a=advS('mean');a.lv=v;a.since=0;a.hist=[]}},
-  story:{dom:'r',ds:()=>[1,2,3,4,5].map(l=>SK_D['st'+l]),n:4,get:()=>stLevel()-1,set:v=>{const T=STS();T.lv=v+1;T.good=0}},
+  story:{dom:'r',ds:()=>[1,2,3,4,5].map(l=>SK_D['st'+l]),n:4,pick:stPickLv,get:()=>stLevel()-1,set:v=>{const T=STS();T.lv=v+1;T.good=0;T.cur=null}},
   spot:{dom:'r',ds:()=>SPOT_LV.map((_,i)=>230+i*20),n:6,get:()=>SPS().lv,set:v=>{const P=SPS();P.lv=v;P.max=Math.max(P.max||0,v);P.cur=null;P.hist=[]}},
   write:{dom:'r',ds:()=>WF_D,n:0,get:()=>{const f=WF();return f.ph?3+f.ph:f.lv},set:v=>TLV_BASE.wl(v)},
   mys:{dom:'m',ds:()=>MY_LV.map((_,i)=>300+i*40),n:0,get:()=>MYS().lv,set:v=>{const M=MYS();M.lv=v;M.cur=null;M.hist=[];M.atLv=0}},
   train:{dom:'m',ds:()=>{const top=mtTop?mtTop():MT_LV.length-1;return MT_LV.slice(0,top+1).map((_,i)=>sklMtD(i))},n:3,get:()=>MTS().lv,set:v=>{const m=MTS();m.lv=v;m.since=0;m.h=[]}}};
+/* Story Time: a story is finished with 8 of its 10 questions right. Pick the hardest level where the child finishes about 80% of stories.
+   Each question: chance right = sklP (literacy score vs the level's rating, with the guess floor for 3 or 4 choices); the story pass chance is the
+   binomial P(8, 9 or 10 right of 10). P(pass) = 0.80 needs about 84.5% per question. */
+function stPassP(p,n=10,need=8){let t=0;const C=(a,b)=>{let r=1;for(let i=0;i<b;i++)r=r*(a-i)/(i+1);return r};for(let k=need;k<=n;k++)t+=C(n,k)*p**k*(1-p)**(n-k);return t}
+function stPickLv(ds){let best=0;ds.forEach((d,i)=>{const p=sklP('r',d,i===0?3:4);if(stPassP(p)>=.8)best=i});return best}
 /* Write It levels on the literacy scale: tracing is easy, writing every letter from memory (level 8) is a real reading-and-writing skill */
 const WF_D=[150,190,230,270,330,390,450,520];
 /* The score moves a game's level only when the score itself has moved (25+ points since the last time it set the level),
    so a level the game itself just changed (a level-up) or a tester picked by hand isn't undone on the next start. */
 function sklSync(g){if(!SKL_ON())return;const G=SKL_GAMES[g];if(!G)return;try{const man=(S.sklMan||{})[g];if(man)return;
   const st=(S.sklSt||(S.sklSt={}))[g],sc=skillScore(G.dom),now=G.get();if(st&&st.v!==now&&Math.abs(sc-st.sc)<25)return;
-  const ds=G.ds(),v=sklPick(G.dom,ds,G.n);S.sklSt[g]={v,sc};if(v!==now){G.set(v);save();
+  const ds=G.ds(),v=G.pick?G.pick(ds):sklPick(G.dom,ds,G.n);S.sklSt[g]={v,sc};if(v!==now){G.set(v);save();
   if(prof().kind==='test')toast(`📏 Level ${v+1} picked from the ${G.dom==='r'?'literacy':'math'} score (${Math.round(skillScore(G.dom))})`)}}catch(e){}}
 /* ================= TESTING MODE: practice flashcards from the progress report =================
    Reading: words the child missed in Fill It In, What's That Word and Story Time, then letters that need practice.
