@@ -102,9 +102,9 @@ async def main():
             r = await X("(()=>{prof().kind='kid';const k=SK(),n=(k.log||[]).length,v=k.r.v;k.r.v=300;skillAdd('r',300,true,1,'fill',4);skillAdd('r',300,false,1,'fill',4);const L=k.log.slice(-2);k.r.v=v;prof().kind='test';return [k.log.length-n,L.map(e=>[e[7],e[6]])]})()")
             check(r[0] == 2 and all(e[0] > 0 for e in r[1]) and r[1][0][1] > 0 > r[1][1][1], f'Score log: answers recorded with expected % and change {r}')
             # the 80% rule: Fill It In / What's That Word strikes and the Story Time level are set so about 80% of rounds are won
-            r = await X("""(()=>{const k=SK(),out=[];for(const v of [350,480,580,720]){k.r.v=v;k.r.n=500;for(const m of ['fill','mean']){advS(m).lv=sklPick('r',ADV_D[m],4);AV.mx=null;AV.ok=0;AV.strikes=0;const x=advMaxX(m);out.push([m,v,x,+advWinP(m,x).toFixed(2)])}
+            r = await X("""(()=>{const k=SK(),out=[];for(const v of [350,480,580,720]){k.r.v=v;k.r.n=500;for(const m of ['fill','mean']){advS(m).lv=advPickLv(m,ADV_D[m]);AV.mx=null;AV.ok=0;AV.strikes=0;const x=advMaxX(m);out.push([m,v,x,+advWinP(m,x).toFixed(2)])}
               const L=stPickLv([1,2,3,4,5].map(l=>SK_D['st'+l]));if(v>=480)out.push(['story',v,L+1,+stPassP(sklP('r',SK_D['st'+(L+1)],L?4:3)).toFixed(2)])}return out})()""")
-            check(all(e[3] >= .8 and (e[0] == 'story' or 3 <= e[2] <= 10) for e in r), f'80% rule: strikes and story level give 80%+ round wins {r}')
+            check(all(e[3] >= .8 and (e[0] == 'story' or 3 <= e[2] <= 5) for e in r), f'80% rule: strikes and story level give 80%+ round wins {r}')
             r = await X("(()=>{const k=SK();k.r.v=800;k.r.n=500;const v0=k.r.v;skillAdd('r',660,false,1,'fill',4);return [k.r.v===v0,k.log[k.log.length-1][8]]})()")
             check(r[0], f'Too-easy items: a miss costs nothing when a right answer would earn under 0.1 {r}')
             # a Mythic is only given when its goal is done (the test profile is exempt, so the checks below use it)
@@ -263,7 +263,9 @@ async def main():
 
                 # ---------- offline: save everything, unplug, reload
                 print('== Offline')
-                ctx = await b.new_context(viewport={'width': 820, 'height': 1180}); pg = await ctx.new_page(); errs = []
+                # a normal (non-incognito) browser profile: incognito storage is capped low and can't hold the whole game
+                import tempfile; _ud = tempfile.mkdtemp()
+                ctx = await p.chromium.launch_persistent_context(_ud, viewport={'width': 820, 'height': 1180}); pg = await ctx.new_page(); errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 await pg.goto(URL); await pg.wait_for_timeout(2500); await pg.reload(); await pg.wait_for_timeout(2500)
                 X = lambda c: pg.evaluate('c=>window.__LG.ev(c)', c)
