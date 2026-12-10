@@ -101,6 +101,11 @@ async def main():
             # the score log records every scored answer with the expected chance and the change
             r = await X("(()=>{prof().kind='kid';const k=SK(),n=(k.log||[]).length,v=k.r.v;k.r.v=300;skillAdd('r',300,true,1,'fill',4);skillAdd('r',300,false,1,'fill',4);const L=k.log.slice(-2);k.r.v=v;prof().kind='test';return [k.log.length-n,L.map(e=>[e[7],e[6]])]})()")
             check(r[0] == 2 and all(e[0] > 0 for e in r[1]) and r[1][0][1] > 0 > r[1][1][1], f'Score log: answers recorded with expected % and change {r}')
+            # Dec 9: Story Time stays closed below literacy 450; spotter boards never hold a sound-alike of the word
+            r = await X("(()=>{const k0=prof().kind;prof().kind='kid';SK().r.v=240;S.storyUnl=0;renderHome();const h=document.querySelector('.m-story').hidden;SK().r.v=460;renderHome();const o=!document.querySelector('.m-story').hidden;prof().kind=k0;return [h,o]})()")
+            check(r == [True, True], f'Story Time: closed at literacy 240, open at 460 {r}')
+            r = await X("(()=>{const P=SPS(),lv0=P.lv;let bad=0;for(let lv=0;lv<SPOT_LV.length;lv++){P.lv=lv;for(let k=0;k<40;k++){spotRound();const c=P.cur;(c.seq?c.tiles:[c.w]).forEach(t=>{const h=spotHomo(t);if(c.tiles.some(u=>u!==t&&h.has(u.toLowerCase())))bad++})}}P.lv=lv0;P.cur=null;return bad})()")
+            check(r == 0, f'Word Spotter: no sound-alike words on a board ({r} found)')
             # the 80% rule: Fill It In / What's That Word strikes and the Story Time level are set so about 80% of rounds are won
             r = await X("""(()=>{const k=SK(),out=[];for(const v of [350,480,580,720]){k.r.v=v;k.r.n=500;for(const m of ['fill','mean']){advS(m).lv=advPickLv(m,ADV_D[m]);AV.mx=null;AV.ok=0;AV.strikes=0;const x=advMaxX(m);out.push([m,v,x,+advWinP(m,x).toFixed(2)])}
               const L=stPickLv([1,2,3,4,5].map(l=>SK_D['st'+l]));if(v>=480)out.push(['story',v,L+1,+stPassP(sklP('r',SK_D['st'+(L+1)],L?4:3)).toFixed(2)])}return out})()""")
