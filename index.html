@@ -504,7 +504,10 @@ body.mb-on .mb-dancer{animation:mbSpin 1.3s linear infinite}
 .mt-friend.in{animation:mtAmble .7s cubic-bezier(.3,.8,.4,1) forwards;pointer-events:auto}.mt-friend.out{animation:mtScoot .6s ease-in forwards}
 .mt-friend.hot .mt-fr-body{animation:mtBob 1s ease-in-out infinite}.mt-friend.near .mt-fr-body{filter:drop-shadow(0 0 10px #FFD84A)}
 .mt-fr-body svg{width:100%;height:auto;display:block}
-.mt-fr-got{position:absolute;left:14%;right:14%;top:56%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}.mt-fr-got i{width:58%;margin:-11% -9%}.mt-fr-paws{position:absolute;inset:0;width:100%;height:auto;pointer-events:none;opacity:0;transition:opacity .2s}.mt-fr-got:not(:empty)~.mt-fr-paws{opacity:1}.mt-fr-got svg{width:100%;height:auto}
+.mt-fr-got{position:absolute;left:14%;right:14%;top:56%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}.mt-fr-got i{width:58%;margin:-11% -9%}
+.mt-fr-bk,.mt-fr-bkf{position:absolute;left:4%;width:92%;pointer-events:none}.mt-fr-bk{top:30%}.mt-fr-bkf{top:50%;z-index:2}
+.mt-fr-got.bag{left:10%;right:10%;top:34%;height:22%;align-items:flex-end;align-content:flex-end;z-index:1}.mt-fr-got.bag i{width:24%;margin:-4% -2%}
+.mt-fr-paws.on{opacity:1;z-index:3}.mt-fr-paws{position:absolute;inset:0;width:100%;height:auto;pointer-events:none;opacity:0;transition:opacity .2s}.mt-fr-got:not(:empty)~.mt-fr-paws{opacity:1}.mt-fr-got svg{width:100%;height:auto}
 .mt-ground:has(.mt-friend.in) .mt-basket{opacity:0;transition:opacity .3s}
 @keyframes mtAmble{0%{transform:translateX(160%) rotate(0)}30%{transform:translateX(105%) rotate(-6deg)}55%{transform:translateX(50%) rotate(6deg)}80%{transform:translateX(10%) rotate(-3deg)}100%{transform:none}}
 @keyframes mtScoot{0%{transform:none}25%{transform:translateY(-14%)}100%{transform:translateX(170%) translateY(-6%)}}
@@ -2181,7 +2184,7 @@ Object.assign(BASES,{
   <rect x="6" y="78" width="88" height="5" fill="${d}" stroke="${OL}" stroke-width="1.5"/><path d="M12 83 V94 M88 83 V94" stroke="#E2B13C" stroke-width="4.5" stroke-linecap="round"/><path d="M46 84 v6 M54 84 v6" stroke="#E2B13C" stroke-width="2.5"/><polygon points="${starPts(18,10,5,2)}" fill="#FFD23F"/><polygon points="${starPts(96,30,4,1.6)}" fill="#FFF3A0"/>`]
 });
 /* some prizes are big */
-const SIZEK={bseed:.6,chalkboard:1.3,slidepuzzle:1.05,marblerun:1.45,sleuthglass:1.1,magicbook:1.05,typewriter:1.15,rhymeowl:1.1,bubblewand:1.4,cuckooclock:1.01,rainbowparrot:1.2,dragonegg:1.05,crystalcastle:1.6,robotcrown:.9,telescope:1.68,musicbox:.95,quill:1.15,hourglass:1.05,guardrocket:1.3,lion:1.35,piano:1.2,harp:1.1,drumkit:1.5,giantbear:1.1,elephant:1.2,giraffe:1.25,unicorn:1.3,bigdragon:1.3,pegasus:1.3,phoenix:1.3,candycastle:1.125,swirlpop:1.1};
+const SIZEK={bseed:1,chalkboard:1.3,slidepuzzle:1.05,marblerun:1.45,sleuthglass:1.1,magicbook:1.05,typewriter:1.15,rhymeowl:1.1,bubblewand:1.4,cuckooclock:1.01,rainbowparrot:1.2,dragonegg:1.05,crystalcastle:1.6,robotcrown:.9,telescope:1.68,musicbox:.95,quill:1.15,hourglass:1.05,guardrocket:1.3,lion:1.35,piano:1.2,harp:1.1,drumkit:1.5,giantbear:1.1,elephant:1.2,giraffe:1.25,unicorn:1.3,bigdragon:1.3,pegasus:1.3,phoenix:1.3,candycastle:1.125,swirlpop:1.1};
 /* ---------- animals and treats ---------- */
 const EYE=(x,y,r=2.8)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${OL}"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${(r*.36).toFixed(2)}" fill="#fff"/>`;
 const BLUSH=(x,y,r=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#FF8FAB" opacity=".5"/>`;
@@ -2619,7 +2622,10 @@ const LV_OF={story:()=>stLevel()-1,write:()=>{const f=WF();return f.ph?3+f.ph:f.
 const LV_TLV={write:['wl',()=>startWrite()],train:['mtr',()=>startTrain()],spot:['spot',()=>startSpot(true)],puz:['puz',()=>startPuz(true)],mys:['mys',()=>startMys(true)],time:['time',()=>startTime()],fill:[()=>typeof AV!=='undefined'&&AV.mode==='mean'?'mean':'fill',()=>startAdv(typeof AV!=='undefined'&&AV.mode||'fill')],mad:['math',()=>startMad(true)],def:['math',()=>startDef()],story:['st',()=>{S.story&&(S.story.cur=null);startStory()}]};
 function lvPick(){if(prof().kind!=='test'||!LV_TLV[cur])return;const [k0,go]=LV_TLV[cur],k=typeof k0==='function'?k0():k0,[nm,get,n,set]=TLV[k];let v=get();const N=n();
   const draw=()=>{$('#lvPickV').textContent=`Level ${v+1} of ${N}`};
-  ov(`<h2>🧪 ${esc(nm)} level</h2><div class="tlv-ctl lvpick"><button class="btn" id="lvPickD">◀</button><b id="lvPickV"></b><button class="btn" id="lvPickU">▶</button></div><p class="note">Test profile only.</p>`,[{label:'Play this level',cls:'green big',fn:()=>{set(v);save();go()}},{brk:1},{label:'Cancel',cls:'',fn:()=>{}}]);
+  ov(`<h2>🧪 ${esc(nm)} level</h2><div class="tlv-ctl lvpick"><button class="btn" id="lvPickD">◀</button><b id="lvPickV"></b><button class="btn" id="lvPickU">▶</button></div><p class="note">Test profile only.</p>`,[{label:'Play this level',cls:'green big',fn:()=>{set(v);save();go()}},
+    /* back to the level the score picks (and the score keeps choosing from now on) */
+    ...(TLV_SKL[k]?[{label:'📏 Play at my score level',cls:'yellow big',fn:()=>{const g=TLV_SKL[k];if(S.sklMan)delete S.sklMan[g];if(S.sklSt)delete S.sklSt[g];if(g!=='math'){const G=SKL_GAMES[g];if(G){const v2=G.pick?G.pick(G.ds()):sklPick(G.dom,G.ds(),G.n);TLV_BASE[k]?TLV_BASE[k](v2):G.set(v2);(S.sklSt||(S.sklSt={}))[g]={v:v2,sc:skillScore(G.dom)}}}save();toast('📏 Playing at the level your score picks');go()}}]:[]),
+    {brk:1},{label:'Cancel',cls:'',fn:()=>{}}]);
   draw();$('#lvPickD').onclick=()=>{ac();v=Math.max(0,v-1);draw()};$('#lvPickU').onclick=()=>{ac();v=Math.min(N-1,v+1);draw()}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lvTag'))lvPick()});
 function lvTag(){const el=$('#lvTag');if(!el)return;let v=null;try{if(LV_OF[cur]&&!(cur==='mad'&&typeof MM!=='undefined'&&MM.adult))v=LV_OF[cur]()}catch(e){}el.hidden=v==null;if(v!=null)el.textContent=(innerWidth<500?'Lv ':'Level ')+(v+1);
@@ -3415,24 +3421,38 @@ BASES.dfood=[2,'Dragon Food',()=>`${SH}<path d="M50 14 C64 14 80 30 80 54 C80 76
   <path d="M50 14 C46 4 40 2 36 6 C42 8 46 10 50 14 C54 10 58 8 64 6 C60 2 54 4 50 14Z" fill="#5CCB6A" stroke="#1F7A33" stroke-width="1.5"/><ellipse cx="50" cy="56" rx="17" ry="20" fill="#FFF2F8"/>
   ${[[44,48],[54,46],[48,58],[58,60],[42,66],[52,70]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.2" fill="#1B2838"/>`).join('')}<polygon class="tw1" points="${starPts(84,20,4.5,1.4)}" fill="#FFE680"/>`,{}];
 /* bird seed (Dec 9 2026, testing): a little sack with seeds spilling out. Drop it in the room and the Rainbow Parrot flies over and eats it */
-BASES.bseed=[2,'Bird Seed',()=>`${SH}<path d="M30 40 C26 56 24 74 30 84 C40 90 60 90 70 84 C76 74 74 56 70 40 C62 36 38 36 30 40Z" fill="#D9B77A" stroke="#8C6A35" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M30 40 C36 30 42 28 50 32 C58 28 64 30 70 40" fill="#C9A35E" stroke="#8C6A35" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 40 C44 44 56 44 66 40" fill="none" stroke="#B5317A" stroke-width="3"/>
-  <text x="50" y="68" text-anchor="middle" font-size="13" font-weight="800" font-family="Andika,Arial" fill="#7A5524">SEED</text>
-  ${[[78,86],[84,82],[88,88],[74,90],[82,92],[92,84],[16,88],[22,92]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="2" fill="${['#F2D16B','#8C6A35','#E8E0C8'][i%3]}" stroke="#6B4E22" stroke-width=".8" transform="rotate(${i*40} ${x} ${y})"/>`).join('')}`,{}];
+/* bird seed (Dec 11 2026): a little scatter of seed pellets in 4 clumps (g0..g3), pecked up one clump at a time */
+const SEED_PTS=(()=>{const out=[];let r=7;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280};[[22,84],[40,88],[60,85],[78,88]].forEach(([cx,cy],g)=>{for(let k=0;k<7;k++)out.push([g,cx+(rnd()-.5)*16,cy+(rnd()-.5)*9,rnd()*180,k%3])});return out})();
+BASES.bseed=[2,'Bird Seed',()=>`<ellipse cx="50" cy="91" rx="40" ry="4" fill="#000" opacity=".1"/>${SEED_PTS.map(([g,x,y,a,c])=>`<ellipse class="sp g${g}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.4" ry="2.9" fill="${['#F2D16B','#C8A060','#EFE6CC'][c]}" stroke="#6B4E22" stroke-width=".8" transform="rotate(${a.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`).join('')}`,{}];
 function ensureSeed(id){if(!PRIZE_BY[id])PRIZE_BY[id]={id,key:'bseed',tier:2,ci:7,pat:'plain',name:'Bird Seed',retired:true};return id}
 const newSeed=()=>ensureSeed('bseed.'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
 const isSeed=id=>!!(PRIZE_BY[id]&&PRIZE_BY[id].key==='bseed');
 const seedOn=()=>{try{return prof().kind==='test'}catch(e){return false}};
-/* the parrot flies to the seed, pecks it up, says "Yum!" and flies home */
+/* the parrot flies down to the seed, hops from clump to clump pecking each one up with its beak, says "Yum!" and flies back up to its perch (Dec 11 2026) */
+const PAR_BIRD=()=>BASES.rainbowparrot[2]().replace(SH,'').replace(/<rect x="18" y="84"[^>]*>/,'');
 function parrotEat(sid){if(!S.placed||!S.placed[sid])return;const stg=$('#stage'),sd=stg&&stg.querySelector(`.ritem[data-id="${sid}"]`);
   const pe=stg&&S.placed[PAR_ID]&&stg.querySelector(`.ritem[data-id="${PAR_ID}"]`);if(!pe||!sd){say('seed_nopar');return}
-  const a=pe.getBoundingClientRect(),b=sd.getBoundingClientRect(),dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height*.2)-(a.top+a.height*.85);
-  pe.classList.add('par-fly');squawk();pe.style.transition='translate .9s cubic-bezier(.4,-0.3,.4,1)';pe.style.zIndex=999;requestAnimationFrame(()=>{pe.style.translate=`${dx}px ${dy}px`});
-  setTimeout(()=>{pe.classList.add('par-peck');sNom();setTimeout(sNom,350);sd.style.transition='opacity .6s, transform .6s';sd.style.opacity=0},950);
-  setTimeout(()=>{S.owned=S.owned.filter(x=>x!==sid);S.stored=(S.stored||[]).filter(x=>x!==sid);delete S.placed[sid];S.seedsEaten=(S.seedsEaten||0)+1;save();sd.remove();pe.classList.remove('par-peck');
-    VRATE=1.22;Promise.resolve(say('par_yum')).then(()=>{VRATE=1;squawk(.05)},()=>{VRATE=1});burst(pe,'💖',5)},1900);
-  setTimeout(()=>{pe.style.transition='translate .9s ease-in-out';pe.style.translate='0px 0px'},2900);
-  setTimeout(()=>{pe.classList.remove('par-fly');pe.style.transition='';pe.style.translate='';pe.style.zIndex='';renderRoom()},3900)}
+  const A=pe.querySelector('svg').getBoundingClientRect(),B=sd.querySelector('svg').getBoundingClientRect(),W=A.width;
+  /* the flying bird: the parrot without its perch, on top of everything; the perch stays behind, empty */
+  const fb=document.createElement('div');fb.className='par-flyer';fb.style.cssText=`position:fixed;left:${A.left}px;top:${A.top}px;width:${W}px;height:${W}px;z-index:9999;pointer-events:none;transform-origin:50% 80%`;
+  fb.innerHTML=`<svg viewBox="0 0 100 100" width="100%" height="100%">${PAR_BIRD()}</svg>`;document.body.appendChild(fb);
+  const keep=pe.innerHTML;pe.innerHTML=`<svg viewBox="0 0 100 100" width="100%" height="100%">${SH}<rect x="18" y="84" width="64" height="6" rx="3" fill="#8C5A30"/></svg>`;
+  /* where the beak tip is: standing (74,42); tipped forward 35 degrees about the feet (50,80): (91.5,62.6) */
+  const sx=B.width/100,sy=B.height/100,k=W/100;const pt=g=>{const ps=SEED_PTS.filter(q=>q[0]===g);const x=ps.reduce((a,q)=>a+q[1],0)/ps.length,y=ps.reduce((a,q)=>a+q[2],0)/ps.length;return [B.left+x*sx,B.top+y*sy]};
+  const at=([px,py])=>[px-91.5*k-A.left,py-62.6*k-A.top];/* translate so the tipped beak lands on the clump */
+  const T=([x,y],r=0)=>`translate(${x}px,${y}px) rotate(${r}deg)`;const seq=[0,1,2,3].map(g=>at(pt(g)));
+  const frames=[{transform:T([0,0]),offset:0}],D=[];let t=0;const tot=900+4*700+900;const add=(dt,tr)=>{t+=dt;frames.push({transform:tr,offset:Math.min(1,t/tot)})};
+  /* fly down in an arc */add(450,T([seq[0][0]*.5,seq[0][1]*.5-60*k]));add(450,T(seq[0]));
+  seq.forEach((p,g)=>{if(g){add(200,T([(seq[g-1][0]+p[0])/2,(seq[g-1][1]+p[1])/2-14*k]));add(160,T(p))}else add(360,T(p));D.push(t);add(140,T(p,35));add(120,T(p,8));add(140,T(p,35));add(60,T(p,35));});
+  add(0,T(seq[3]));frames[frames.length-1].offset=Math.min(1,t/tot);
+  const total=t;frames.forEach(f=>f.offset=Math.min(1,f.offset*tot/total));
+  squawk();const an=fb.animate(frames,{duration:total,easing:'linear',fill:'forwards'});window._parD=D;
+  D.forEach((d,g)=>setTimeout(()=>{sd.querySelectorAll('.sp.g'+g).forEach(e=>e.style.opacity=0);sNom()},d+130));
+  setTimeout(()=>{S.owned=S.owned.filter(x=>x!==sid);S.stored=(S.stored||[]).filter(x=>x!==sid);delete S.placed[sid];S.seedsEaten=(S.seedsEaten||0)+1;save();sd.remove();
+    VRATE=1.22;Promise.resolve(say('par_yum')).then(()=>{VRATE=1},()=>{VRATE=1});burst(fb,'💖',5);
+    /* back up to the perch */
+    const last=seq[3];const back=fb.animate([{transform:T(last)},{transform:T([last[0]*.5,last[1]*.5-80*k])},{transform:T([0,0])}],{duration:1100,delay:700,easing:'ease-in-out',fill:'forwards'});
+    back.onfinish=()=>{pe.innerHTML=keep;fb.remove();squawk(.05)}},total+150)}
 function ensureFood(id){if(!PRIZE_BY[id])PRIZE_BY[id]={id,key:'dfood',tier:2,ci:7,pat:'plain',name:'Dragon Food',retired:true};return id}
 const newFood=()=>ensureFood('dfood.'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
 const isFood=id=>!!(PRIZE_BY[id]&&PRIZE_BY[id].key==='dfood');
@@ -4445,7 +4465,7 @@ function mtOpts(ans,max){let o=[ans-1,ans,ans+1];if(ans<=1)o=[1,2,3].filter(x=>x
 function startTrain(tut){if(!S.mtRun)sklSync('train');const m=MTS();show('train');MT={count:S.mtRun?S.mtRun.count:0,steps:null,si:0,busy:false,inCar:0,f:'apple',carN:0,eq:[]};mtDraw();mtHud();needChunks(['mt_intro','mtg_0','mts_intro']);
   if(!m.tut||tut===true){MT.g=(MT.g||0)+1;MT.steps=mtTutSteps();MT.tut=1;mtBub(['mt_intro']);const t0=Date.now();Promise.race([Promise.resolve(say('mt_intro')),wait(7000)]).then(()=>setTimeout(()=>{if(cur==='train'&&MT.tut)mtStep()},Math.max(250,1200-(Date.now()-t0))))}
   else mtNextProb()}
-function mtNextProb(){const m=MTS(),L=mtL();if(L.d&&!(m.deckIntro||{})[L.d]){(m.deckIntro=m.deckIntro||{})[L.d]=1;save();MT.g=(MT.g||0)+1;MT.steps=[{say:'mt_deck'+L.d}];MT.si=0;MT.prob=null;mtStep();return}if(L.big&&!m.bigIntro){m.bigIntro=1;save();MT.g=(MT.g||0)+1;MT.steps=[{say:'mt_big'}];MT.si=0;MT.prob=null;mtStep();return}if(!L.big&&(L.sub||L.mix)&&!m.subTut){MT.g=(MT.g||0)+1;MT.steps=mtSubTutSteps();MT.si=0;MT.prob=null;mtStep();return}
+function mtNextProb(){const m=MTS(),L=mtL();if(L.d&&!(m.deckIntro||{})[L.d]){(m.deckIntro=m.deckIntro||{})[L.d]=1;save();MT.g=(MT.g||0)+1;mtBigCars();mtCars().forEach(x=>{x.innerHTML='';delete x.dataset.res});{const bk=$('#mtBasket');if(bk)bk.innerHTML=''}MT.steps=[{say:'mt_deck'+L.d}];MT.si=0;MT.prob=null;mtStep();return}if(L.big&&!m.bigIntro){m.bigIntro=1;save();MT.g=(MT.g||0)+1;MT.steps=[{say:'mt_big'}];MT.si=0;MT.prob=null;mtStep();return}if(!L.big&&(L.sub||L.mix)&&!m.subTut){MT.g=(MT.g||0)+1;MT.steps=mtSubTutSteps();MT.si=0;MT.prob=null;mtStep();return}
   const p=mtGen();MT.g=(MT.g||0)+1;MT.steps=mtProbSteps(p);MT.si=0;MT.prob=p;MT.first=true;mtStep()}
 function mtHud(){const p=$('#mtPips');if(p)starRow(p,capNeed('train',5),MT.count);const c=$('#mtCount');if(c)c.innerHTML=capCount('train')}
 function mtDraw(){const sc=$('#mtScene');if(!sc)return;
@@ -4481,14 +4501,14 @@ function mtStep(){if(cur!=='train'||!MT.steps)return;const s=MT.steps[MT.si];if(
   /* a friend only stays for their own step */if(!s.take&&!s.friend&&$('#mtFriend')&&$('#mtFriend').innerHTML&&!/out/.test($('#mtFriend').className))mtFriendOut();
   if(s.ask)mtEqFix();
   if(s.car){MT.f=s.f;MT.inCar=0;MT.eq=[];mtEqShow();mtBigCars();MT.fly=0;mtCars().forEach(x=>{x.innerHTML='';delete x.dataset.res});
-    /* the big train arrives already holding some fruit */if(s.pre){mtCars().slice(0,s.pre).forEach(x=>{x.innerHTML=`<span class="mt-in still">${MT_FRUIT[s.f].svg}</span>`});MT.inCar=s.pre}$('#mtSlots').classList.toggle('nonum',!!mtL().hide&&!MT.tut);mtBasket();
+    /* the big train arrives already holding some fruit */if(s.pre){mtCars().slice(0,s.pre).forEach(x=>{x.innerHTML=`<span class="mt-in still">${MT_FRUIT[s.f].svg}</span>`});MT.inCar=s.pre}$('#mtSlots').classList.toggle('nonum',!!mtL().hide&&!MT.tut);/* a subtraction train arrives full: no fruit pile to add from */if(s.pre&&MT.steps.some(t=>t.take)){const bk=$('#mtBasket');if(bk)bk.innerHTML=''}else mtBasket();
     const tr=$('#mtTrain');tr.style.transition='none';tr.classList.remove('away','arrive');void tr.offsetWidth;tr.style.transition='';tr.classList.add('arrive');/* a soft choo-choo (no buzzy sweep) */tone(392,.16,'sine',.025,.05);tone(330,.22,'sine',.025,.25);setTimeout(()=>tr.classList.remove('arrive'),950)}
   if(s.eqp0){MT.eq=[];mtEqShow()}
   const go=()=>{if(s.need){MT.need=s.need;MT.got=0;MT.stepEq=s.eqp;$('#mtBasket').classList.add('hot');return}
     if(s.take){MT.take=s.take;MT.gave=0;MT.stepEq=s.eqp;mtCarsGrab(true);return}
     if(s.ask){mtAsk(s);return}if(s.end){const m=MTS();if(s.end==='sub')m.subTut=1;else m.tut=1;save();MT.tut=0;MT.g=(MT.g||0)+1;MT.steps=null;$('#mtSlots').classList.toggle('nonum',!!mtL().hide);setTimeout(()=>{if(cur==='train')mtNextProb()},600);return}
     if(s.eqp)mtEqAdd(s.eqp);MT.si++;mtLater(mtStep,250)};
-  if(s.friend)mtFriendIn(s.friend);
+  if(s.friend)mtFriendIn(s.friend,s.take||0);
   if(s.say){const ks=s.pr?[mtPraise(),s.say]:[s.say];mtBub(ks);const pr=say(ks);if(s.need||s.ask||s.take)go();else{const g=MT.g;Promise.race([Promise.resolve(pr),wait(6000)]).then(()=>{if(MT.g===g)mtLater(go,200)})}}else go()}
 /* drag a fruit from the pile onto the train: it glides into its car */
 function mtGrab(e,el){if(!MT.need||MT.busy)return;e.preventDefault();ac();const f=el.dataset.f,g=document.createElement('div');g.className='mt-ghost';g.innerHTML=MT_FRUIT[f].svg;document.body.appendChild(g);
@@ -4512,7 +4532,10 @@ function mtDrop(f,sl){if(!MT.need)return;if(!sl){sl=mtNextCar();if(!sl)return;co
   sl.innerHTML=`<span class="mt-in">${MT_FRUIT[f].svg}</span>`;MT.inCar=mtCars().filter(x=>x.querySelector('.mt-in')).length;MT.got++;sPop();tone(523+MT.inCar*90,.1,'triangle',.06);mtRefill();
   if(MT.got>=MT.need){MT.need=0;$('#mtBasket').classList.remove('hot');if(MT.stepEq)mtEqAdd(MT.stepEq);MT.stepEq=null;MT.si++;mtLater(mtStep,350)}}
 /* ---- subtraction: a friend comes by; the child drags fruit off the train to them ---- */
-function mtFriendIn(k){const el=$('#mtFriend');if(!el)return;const pc=MT_FRIENDS[k].paw;el.innerHTML=`<div class="mt-fr-body">${MT_FRIENDS[k].svg}</div><div class="mt-fr-got" id="mtFrGot"></div><svg class="mt-fr-paws" viewBox="0 0 100 120"><g fill="${pc}" stroke="#2A2F3A" stroke-width="3"><ellipse cx="26" cy="84" rx="8" ry="7"/><ellipse cx="74" cy="84" rx="8" ry="7"/></g></svg>`;el.dataset.k=k;el.className='mt-friend in';noise(.05,3000,1500,1,.03)}
+/* a friend who wants more than 4 holds a little basket instead (Dec 11 2026) */
+function mtFriendIn(k,n=0){const el=$('#mtFriend');if(!el)return;const pc=MT_FRIENDS[k].paw,bag=n>4;
+  el.innerHTML=bag?`<div class="mt-fr-body">${MT_FRIENDS[k].svg}</div><svg class="mt-fr-bk" viewBox="0 0 100 70"><path d="M22 26 C22 4 78 4 78 26" fill="none" stroke="#7A4B20" stroke-width="5"/></svg><div class="mt-fr-got bag" id="mtFrGot"></div><svg class="mt-fr-bkf" viewBox="0 0 100 60"><path d="M6 8 H94 L84 54 Q82 58 78 58 H22 Q18 58 16 54 Z" fill="#D9A15C" stroke="#7A4B20" stroke-width="3.5" stroke-linejoin="round"/><path d="M12 22 H88 M15 36 H85" stroke="#9C6A30" stroke-width="3"/>${[24,40,56,72].map(x=>`<path d="M${x} 10 V56" stroke="#9C6A30" stroke-width="2.5"/>`).join('')}<rect x="3" y="4" width="94" height="9" rx="4" fill="#C48A45" stroke="#7A4B20" stroke-width="3"/></svg><svg class="mt-fr-paws on" viewBox="0 0 100 120"><g fill="${pc}" stroke="#2A2F3A" stroke-width="3"><ellipse cx="14" cy="64" rx="8" ry="7"/><ellipse cx="86" cy="64" rx="8" ry="7"/></g></svg>`
+  :`<div class="mt-fr-body">${MT_FRIENDS[k].svg}</div><div class="mt-fr-got" id="mtFrGot"></div><svg class="mt-fr-paws" viewBox="0 0 100 120"><g fill="${pc}" stroke="#2A2F3A" stroke-width="3"><ellipse cx="26" cy="84" rx="8" ry="7"/><ellipse cx="74" cy="84" rx="8" ry="7"/></g></svg>`;el.dataset.k=k;el.className='mt-friend in'+(bag?' hasbag':'');noise(.05,3000,1500,1,.03)}
 function mtFriendOut(){const el=$('#mtFriend');if(!el)return;el.className='mt-friend out';setTimeout(()=>{el.className='mt-friend';el.innerHTML=''},650)}
 function mtCarsGrab(on){mtCars().forEach(sl=>{const fr=sl.querySelector('.mt-in');if(!fr)return;fr.classList.toggle('grab',on);fr.onpointerdown=on?e=>mtTake(e,sl):null});$('#mtFriend').classList.toggle('hot',on)}
 function mtTake(e,sl){if(!MT.take||MT.busy)return;e.preventDefault();ac();const f=MT.f,fr=sl.querySelector('.mt-in'),g=document.createElement('div');g.className='mt-ghost';g.innerHTML=MT_FRUIT[f].svg;document.body.appendChild(g);
@@ -6513,10 +6536,13 @@ function spotTap(i,b){const P=SPS(),c=P.cur;if(SP.busy||c.got.includes(i))return
   if(P.rm>=SPOT_MISS){SP.busy=true;P.acc.push([c.got.length,c.miss+spotLeft(c)]);P.acc=P.acc.slice(-40);P.cur=null;P.rm=0;P.run=0;$('#spotStars').innerHTML=[0,1,2,3,4].map(()=>'<i>★</i>').join('');spotRound();save();setTimeout(()=>{if(cur!=='spot'){SP.busy=false;return}say('swg_again');ov(`<div class="big-prize">🔎</div><h2>Three misses!</h2><p>Let’s start a new round with a new word.</p>`,[{label:'New word ▶',cls:'green big',fn:()=>{SP.busy=false;if(cur==='spot'){spotDraw();spotSay(false)}}}])},700);return}
   /* show the word again after a wrong tap */
   const tgt=$('#spotTarget');if(SPOT_LV[P.lv].see===2){tgt.classList.remove('hid');clearTimeout(SP.hideT);SP.hideT=setTimeout(()=>tgt.classList.add('hid'),1800)}tgt.classList.remove('pulse');void tgt.offsetWidth;tgt.classList.add('pulse');
+  /* level 9: a word tapped by mistake is never asked for later in this board (swap in a word not used yet), and the word she's looking for is said again */
+  if(c.seq){const wt=c.tiles[i];c.bad=c.bad||[];if(!c.bad.includes(wt))c.bad.push(wt);const j=c.seq.indexOf(wt,c.si+1);if(j>0){const free=c.tiles.filter((t,k)=>!c.got.includes(k)&&!c.seq.includes(t)&&!c.bad.includes(t));if(free.length)c.seq[j]=pick(free);else c.seq.splice(j,1)}save();
+    const l2=spotLeft(c);$('#spotLeft').textContent=`${l2} more word${l2>1?'s':''} to find`;say(['ww_'+wt.toLowerCase(),'swg_find','ww_'+c.w.toLowerCase()]);return}
   say(['ww_'+c.tiles[i].toLowerCase()])}
 function spotDone(){const P=SPS(),c=P.cur;SP.busy=true;P.run=(P.run||0)+1;P.pm=(P.pm||0)+c.miss;P.acc.push([c.got.length,c.miss]);P.acc=P.acc.slice(-40);P.hist=(P.hist||[]).concat({m:c.miss,t:Math.round((Date.now()-c.t0)/1000),lv:P.lv}).slice(-30);
   P.st=P.st||{words:0,clean:0};P.st.words++;if(!c.miss)P.st.clean++;save();$('#spotStars').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<P.run?'on':''}">★</i>`).join('');$('#spotTarget').classList.remove('hid');
-  if(P.run<5){const t0=performance.now();Promise.race([Promise.resolve(say(['ww_'+c.w.toLowerCase(),'swg_all'])),new Promise(r=>setTimeout(r,5000))]).then(()=>setTimeout(()=>{SP.busy=false;if(cur!=='spot')return;spotRound();spotDraw();spotSay(false)},Math.max(450,1500-(performance.now()-t0))));return}
+  if(P.run<5){const t0=performance.now();Promise.race([Promise.resolve(say(c.seq?['swg_all']:['ww_'+c.w.toLowerCase(),'swg_all'])),new Promise(r=>setTimeout(r,5000))]).then(()=>setTimeout(()=>{SP.busy=false;if(cur!=='spot')return;spotRound();spotDraw();spotSay(false)},Math.max(450,1500-(performance.now()-t0))));return}
   let up=false,down=false;P.done=(P.done||0)+1;P.pm=0;const A=spotAcc(P);
   if(P.lv<SPOT_TOP()&&A.n>=SPOT_N&&A.p>=SPOT_UPA){P.lv++;P.max=Math.max(P.max,P.lv);P.acc=[];up=true}else if(P.lv>0&&A.n>=10&&A.p<SPOT_DNA){P.lv--;P.acc=[];down=true}
   P.run=0;P.rm=0;P.cur=null;save();sFan();confetti();
@@ -8179,7 +8205,10 @@ function defRight(str){const now=performance.now();if(now<DF.jam)return;const tg
   DF.shots.push({q:tgt,x0:DF.W/2,y0:DF.H-36,x:DF.W/2,y:DF.H-36,t:now});sweep(300,900,.3,'triangle',.06);DF.stopped++;if(!DF.adult){const add=mRecord(tgt,true,now-tgt.t0);if(add!=null)lvToast('Level up! Harder problems are coming!')}say(vary('m_ok',6));if(!DF.adult&&!DF.bonusGot&&DF.stopped===(S.defBonusAt||25)){DF.bonusGot=true;mathBonus('def25',DF.stopped);S.defBonusAt=DF.stopped+5;save()}
   if(!DF.adult&&DF.stopped>50&&DF.stopped%3===0){DF.speed*=1.045;DF.gap=Math.max(1250,DF.gap*.93)}
   else if((DF.adult?DF.stopped%4===0:DF.stopped%6===0)){DF.speed*=DF.adult?1.05:1.03;DF.gap=Math.max(DF.adult?1500:1900,DF.gap*(DF.adult?.92:.96))}}
-function defWrong(){DF.jam=performance.now()+2000;sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+/* a wrong typed answer counts as a miss (Dec 11 2026): on the lowest problem, unless the answer clearly fits a different one (off by one, or the same first digit and length); one miss per problem */
+function defWrong(str){try{if(!DF.adult&&str){const live=DF.eqs.filter(q=>!q.hit&&!q.wr).sort((x,y)=>y.y-x.y);if(live.length){const n=+str,near=live.filter(q=>{const a=String(mAns(q));return Math.abs(mAns(q)-n)<=1||(a.length===str.length&&a[0]===str[0])});
+    const q=near.length===1?near[0]:live[0];q.wr=1;mRecord(q,false,0)}}}catch(e){}
+  DF.jam=performance.now()+2000;sBuzz();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
 function defEnd(){DF.on=false;DF.over=true;DF.active=false;cancelAnimationFrame(DF.raf);removeEventListener('resize',defFit);const m=M(),n=DF.stopped,md=DF.adult?(S.settings.defMode||'adult'):'kids';m.df.bestBy=m.df.bestBy||{kids:m.df.best||0};const best=n>(m.df.bestBy[md]||0);if(md==='kids'){m.df.games++;m.df.scores=(m.df.scores||[]).concat(n).slice(-30);if(best)m.df.best=n}if(best)m.df.bestBy[md]=n;
   const need=capNeed('def',6),full=capFull('def'),win=!full&&n>=need;if(win){lastGame='def'}save();sFan();if(win)confetti();say(['m_defover','num_'+Math.min(n,300),'m_problems']);
   const showDone=()=>ov(`<div class="big-prize">${ART_DEF}</div><h2>Great defending!</h2><p class="mm-score">You stopped <b>${n}</b> equations!</p>${md!=='kids'?`<p>${md==='adult'?'Adult':'Adult extra'} mode</p>`:''}${best&&n>0?'<p class="lvlup">⭐ Your best ever!</p>':`<p>Best: ${m.df.bestBy[md]}</p>`}${win?'<p>You win a prize!</p>':full?`<p>All ${CAP_MAX} treasures earned here!</p>`:n<need?`<p>Stop ${need} to win a prize.</p>`:''}`,
