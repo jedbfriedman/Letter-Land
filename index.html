@@ -2726,7 +2726,7 @@ const gamesDoneCount=()=>Object.keys(GAME_DONE).filter(g=>g!=='time'&&gameDone(g
 const ttUnlocked=()=>!!S.ttOn||gamesDoneCount()>=2||(S.settings&&S.settings.focus==='gk')||(typeof fillOpen==='function'&&fillOpen());
 /* TESTING (Dec 12 2026): treasure room time. A session (after 30+ minutes away) starts with 5 minutes; each prize won adds 1 minute;
    time only runs while the treasure room is open. Under a minute: a warning. At zero: back to the menu and the room is grayed out until a new prize adds time */
-const TR_ON=()=>{try{return prof().kind==='test'}catch(e){return false}};
+const TR_ON=()=>true;/* live for everyone Dec 13 2026 */
 const trClosed=()=>TR_ON()&&S&&(S.trMs||0)<=0;
 function trSayClosed(){say('tr_closed');toast('🔒 Earn some more prizes to reopen the treasure room!')}
 setInterval(()=>{try{if(!S||!TR_ON()||document.hidden)return;const now=Date.now();
@@ -6140,28 +6140,31 @@ const GAME_OPENS=[['Find It','Always open',''],['Write It','Always open',''],['M
 function gameOpensHTML(){return `<table class="sk-t">${GAME_OPENS.map(([g,a,n])=>`<tr><td><b>${esc(g)}</b></td><td>${esc(a)}${n?`<br><small>${esc(n)}</small>`:''}</td></tr>`).join('')}</table>`}
 /* ================= TESTING MODE: games leave the menu when a child has clearly outgrown them =================
    Each game has the score where it opens and, for the early games, a score where it is outgrown (well past its hardest level).
-   A game leaves right away when the score is 75+ past its line, otherwise after 3 play days at or above the line spread over 5+ days,
+   A game leaves when the score, averaged over the last 2 hours of play, is at or above its line,
    so one lucky day never takes a game away. It comes back on its own if the score drops 60 points below the line.
    A grown-up can always put it back under Settings, Finished games. Story Time, the math games, Time Teller and the thinking games never leave this way. */
 /* Dec 12 2026: each line = the score where even the game's hardest question no longer earns 0.1 points, plus a 75-point margin
    (Find It hardest 130 -> no credit at 137; Word Spotter 390 -> 403; Sound It Out 260 -> ~330; Write It 520 -> 579; Math Train 451 -> 524).
    Fill It In, What's That Word, Story Time and Mystery Match top out above 840, so they never leave this way. */
-const GAME_OUT={find:['r',220,'Find It','.m-find',0],sound:['r',400,'Sound It Out','#soundBtn',170],spot:['r',480,'Word Spotter','.m-spot',230],
+/* Dec 13 2026: Jed set Find It 350, Sound It Out and Word Spotter 500 */
+const GAME_OUT={find:['r',350,'Find It','.m-find',0],sound:['r',500,'Sound It Out','#soundBtn',170],spot:['r',500,'Word Spotter','.m-spot',230],
   write:['r',650,'Write It','.m-write',0],train:['m',600,'Math Train','.m-train',0]};
 const GOUT_ON=()=>true;/* live for everyone Dec 8 2026 */
+/* average score over the last `mins` minutes of actual play (score log, newest first; a gap over 3 minutes between answers is a break, not play) */
+function skAvgPlay(d,mins){const L=(SK().log||[]).filter(e=>e[1]===d&&e.length>6);if(!L.length)return Math.round(SK()[d].v);let play=0,sum=0,w=0;
+  for(let i=L.length-1;i>=0;i--){const e=L[i],v=e[4]+(e[6]||0),gap=i>0?Math.min(3*60e3,e[0]-L[i-1][0]):60e3;sum+=v*gap;w+=gap;play+=gap;if(play>=mins*60e3)break}return w?sum/w:SK()[d].v}
 function gameOut(g){const o=GAME_OUT[g];if(!o||!GOUT_ON())return false;const [d,thr]=o,k=SK(),now=Math.round(k[d].v),st=S.gout||(S.gout={});
   if(st[g]){if(now<thr-60){delete st[g];save()}return !!st[g]}
   if(now<thr)return false;
-  /* far past the line (75+ more): it goes now. Otherwise the score has to stay at or above the line on 3 play days spread over 5+ days */
-  if(now<thr+75){const H=(k.h||[]).slice().reverse();let run=[];for(const x of H){if((x[d]||0)>=thr)run.push(x.d);else break}
-    if(run.length<3)return false;const span=(new Date(run[0])-new Date(run[run.length-1]))/864e5;if(span<5)return false}
+  /* Dec 13 2026: the score itself decides, averaged over the last 2 hours of play so a quick blip above the line doesn't take a game away */
+  if(skAvgPlay(d,120)<thr)return false;
   st[g]=Date.now();save();return true}
 function gameOutPass(){Object.keys(GAME_OUT).forEach(g=>{try{if(gameOut(g)&&!(S.showDone||{})[g]){const el=$(GAME_OUT[g][3]);if(el)el.hidden=true}}catch(e){}})}
 renderHome=(f=>function(){try{mythGuard()}catch(e){}f.apply(this,arguments);gameOutPass();gameCardPass()})(renderHome);
-function goutView(){const k=SK();const rows=Object.entries(GAME_OUT).map(([g,[d,thr,nm,,open]])=>{const v=Math.round(k[d].v),st=(S.gout||{})[g];
-    return `<tr><td>${nm}</td><td>${d==='r'?'Literacy':'Math'}</td><td>${open}</td><td>${thr}</td><td>${v}</td><td>${st?((S.showDone||{})[g]?'Outgrown, put back by a grown-up':'Off the menu'):v>=thr?'Above the line (needs 3 play days over 5+ days, or right away 75+ past the line)':'On the menu'}</td></tr>`}).join('');
-  ov(`<h2>When games leave</h2><p class="note">A game leaves after the score stays at or above its line on 3 play days spread over 5+ days (right away when the score is 75+ past the line). It comes back if the score drops 60 below. Grown-ups can put any game back under Settings.</p>
-    <div class="sk-wrap"><table class="sk-t"><tr><th>Game</th><th>Score</th><th>Opens</th><th>Leaves</th><th>Now</th><th>This player</th></tr>${rows}</table></div>
+function goutView(){const k=SK();const rows=Object.entries(GAME_OUT).map(([g,[d,thr,nm,,open]])=>{const v=Math.round(skAvgPlay(d,120)),st=(S.gout||{})[g];
+    return `<tr><td>${nm}</td><td>${d==='r'?'Literacy':'Math'}</td><td>${open}</td><td>${thr}</td><td>${v}</td><td>${st?((S.showDone||{})[g]?'Outgrown, put back by a grown-up':'Off the menu'):v>=thr?'Above the line (needs 2-hour play average at or above the line)':'On the menu'}</td></tr>`}).join('');
+  ov(`<h2>When games leave</h2><p class="note">A game leaves when the score, averaged over the last 2 hours of play, is at or above its line. It comes back if the score drops 60 below. Grown-ups can put any game back under Settings.</p>
+    <div class="sk-wrap"><table class="sk-t"><tr><th>Game</th><th>Score</th><th>Opens</th><th>Leaves</th><th>2-hour avg</th><th>This player</th></tr>${rows}</table></div>
     <p class="note">Never leave this way: Fill It In and What's That Word (their top levels go up to adult words), Story Time, Write It, Mad Math Minute, Number Defender, Time Teller, That's Puzzling!, Mystery Match.</p>`,[{label:'OK',cls:'green'}])}
 /* ================= TESTING MODE: help lessons (test profile only for now) =================
    Time Teller: when a player keeps missing, a 💡 button shows up. It opens a short lesson that starts at the part they are on.
@@ -9045,7 +9048,8 @@ Object.entries(TLV_SKL).forEach(([k,g])=>{const t=TLV[k];if(!t)return;const s0=t
 const TEST_NEW={gout:1,mtbig:1,skl:1,pf:1,mtdeck:1,spot9:1,bseed:2,trtime:1};/* the mtdeck/spot9/bseed tool buttons still work if called */
 /* the items listed under In testing (the count only covers these) */
 const TEST_SEC_OLD=[['skl','📏 Levels follow the scores (every game except Time Teller and Puzzling)'],['pf','📇 Practice flashcards: 4-answer cards'],['mtbig','🚂 Math Train: the big train (numbers to 10, levels 12 to 15)'],['gout','🚪 Games leave the menu when outgrown']];
-const TEST_SEC=[['trtime','⏳ Treasure room time: 5 minutes a session, +1 minute per prize (tap to set 70 seconds left)']];
+/* Dec 13 2026: nothing new in testing; these are tester shortcuts */
+const TEST_SEC=[['bseed','🌻 Bird seed: give one now (adds the Rainbow Parrot if needed), then drop it in the room'],['trtime','⏳ Treasure room time: set 70 seconds left to see the warning and the closing']];
 const testNew=t=>TEST_NEW[t]&&(S.testSeen||{})[t]!==TEST_NEW[t];
 function testTools(){if(prof().kind!=='test')return '';
   const B=(t,l,c)=>`<button class="btn ${c||''}" data-t="${t}">${l}${testNew(t)?' <i class="tt-new">NEW</i>':''}</button>`;
