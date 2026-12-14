@@ -400,9 +400,10 @@ body.mb-on .mb-dancer{animation:mbSpin 1.3s linear infinite}
 .pz-glow{filter:drop-shadow(0 0 6px #FFE24A) drop-shadow(0 0 12px #FFD000);animation:pzGlow .7s ease-in-out 4 alternate}@keyframes pzGlow{to{filter:drop-shadow(0 0 2px #FFE24A) drop-shadow(0 0 5px #FFD000)}}
 .sk-ch{width:100%;max-width:340px;height:70px;display:block;margin:2px 0 8px}.sk-ch text{font:10px sans-serif;fill:#8A97A3}
 .sk-wrap{text-align:left;max-height:62vh;overflow:auto}
-.sk-hud{position:fixed;left:6px;bottom:6px;z-index:9000;pointer-events:none;background:rgba(27,40,56,.82);color:#fff;border-radius:10px;padding:5px 8px;font:12px/1.35 system-ui,sans-serif;max-width:min(62vw,330px)}
+.sk-hud{position:fixed;left:8px;bottom:6px;z-index:9000;pointer-events:none;color:#3A4A5A;font:600 13px/1.2 system-ui,sans-serif;opacity:0;text-shadow:0 0 3px #fff,0 0 3px #fff}.sk-hud.up{color:#1E8E3E}.sk-hud.dn{color:#C0392B}.sk-hud small{font-weight:400;opacity:.85}
+.sk-hud.flash{animation:skFade 2.6s ease-out forwards}@keyframes skFade{0%{opacity:0}12%{opacity:.9}70%{opacity:.9}100%{opacity:0}}
 .sk-hud .skh-s{font-size:14px}.sk-hud .skh-r small{opacity:.8}.sk-hud .skh-r.up b{color:#8EF0A5}.sk-hud .skh-r.dn b{color:#FF9C8A}.sk-hud .skh-r.z b{color:#ddd}
-.sk-hud .skh-r:not(:first-child){opacity:.55}.sk-hud.flash{animation:skFlash .6s}@keyframes skFlash{0%{box-shadow:0 0 0 3px #FFD23F}100%{box-shadow:0 0 0 0 transparent}}
+.sk-hud .skh-r:not(:first-child){opacity:.55}@keyframes skFlash{0%{box-shadow:0 0 0 3px #FFD23F}100%{box-shadow:0 0 0 0 transparent}}
 .eye-ic{width:1.35em;height:.95em;vertical-align:-.12em}.eye-ic.e2{margin-left:-.2em}
 .wf-case{position:absolute;top:6px;left:8px;font:600 12px/1 system-ui,sans-serif;color:#7C8895;background:rgba(255,255,255,.75);padding:3px 7px;border-radius:999px;pointer-events:none;letter-spacing:.02em}
 .hw-tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}.hw-tab{border:2px solid #1B2838;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}.hw-tab.on{background:#1B2838;color:#fff}
@@ -430,7 +431,7 @@ body.mb-on .mb-dancer{animation:mbSpin 1.3s linear infinite}
 .sl-t{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.sl-t td,.sl-t th{padding:3px 4px;border-bottom:1px solid #EEF1F6;text-align:left;white-space:nowrap}.sl-t td.nt{white-space:normal;color:#667;min-width:170px;font-size:11px}.sl-t tr.no td:nth-child(3){color:#C0392B}.sl-t tr.ok td:nth-child(3){color:#1F7A33}
 .up{color:#1F7A33}.dn{color:#C0392B}.sl-flag{background:#FFF6DA;border:2px solid #F2D27A;border-radius:12px;padding:8px;font-size:13px;text-align:left;margin:6px 0}
 .sb-skip{font-size:13px;padding:5px 10px;margin-left:8px;min-height:0;white-space:nowrap;background:#fff;color:#2C67E0;border:2px solid #BFD3F5;box-shadow:none}
-.sb-orow{display:flex;align-items:stretch;gap:6px}.sb-orow .sb-opt{flex:1}.sb-ear{flex:none;width:44px;border:0;border-radius:12px;background:#E8F1FF;font-size:20px;cursor:pointer}
+.sb-orow{display:flex;align-items:stretch;gap:6px;flex-direction:row-reverse}.sb-orow .sb-opt{flex:1}.sb-ear{flex:none;width:44px;border:0;border-radius:12px;background:#E8F1FF;font-size:20px;cursor:pointer}
 .sb-kind{font:800 15px/1 sans-serif;color:#7A4FD0;background:#F1EAFF;border-radius:12px;padding:6px 12px}
 .sb-book{flex:1;min-height:0;display:flex;position:relative;perspective:1800px;padding:6px 14px 14px 8px;border-radius:12px;background:linear-gradient(135deg,#8E3B2E,#6E2A20);box-shadow:inset 0 0 0 3px rgba(255,220,170,.18),0 8px 22px rgba(0,0,0,.22)}
 .sb-book::before{content:'';position:absolute;left:0;top:0;bottom:0;width:14px;border-radius:12px 0 0 12px;background:linear-gradient(90deg,#4F1C15,#7A3125);pointer-events:none}
@@ -517,7 +518,8 @@ body.mb-on .mb-dancer{animation:mbSpin 1.3s linear infinite}
 @keyframes mtWig2{50%{transform:translateY(-6%) rotate(4deg)}}.mt-in svg{width:100%;height:100%}@keyframes mtIn{from{transform:translateY(-60px) scale(.5)}}
 .mt-engw{position:relative;flex:0 0 26%;height:100%}.mt-engw .mt-eng{width:100%;height:100%;transform:scaleX(-1)}
 .mt-smoke{position:absolute;left:62%;top:4%;width:30px;height:30px}.mt-smoke i{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#fff;opacity:.9;animation:mtPuff 1.4s ease-out forwards}@keyframes mtPuff{to{transform:translate(-50px,-80px) scale(2.6);opacity:0}}
-.mt-wheel{transform-box:fill-box;transform-origin:center}.mt-train.away .mt-wheel,.mt-train.arrive .mt-wheel{animation:mtSpin .5s linear infinite}@keyframes mtSpin{to{transform:rotate(360deg)}}
+.mt-wheel{transform-box:fill-box;transform-origin:center}.mt-train.away .mt-wheel,.mt-train.arrive .mt-wheel{animation:mtSpin .5s linear infinite}
+/* the rod between the engine's wheels goes round with them (its ends ride on the wheels, up and down as they turn) */.mt-rod{transform:translate(6px,0)}.mt-train.away .mt-rod,.mt-train.arrive .mt-rod{animation:mtRod .5s linear infinite}@keyframes mtRod{0%{transform:translate(6.00px,0.00px)} 8%{transform:translate(5.20px,3.00px)} 16%{transform:translate(3.00px,5.20px)} 25%{transform:translate(0.00px,6.00px)} 33%{transform:translate(-3.00px,5.20px)} 41%{transform:translate(-5.20px,3.00px)} 50%{transform:translate(-6.00px,0.00px)} 58%{transform:translate(-5.20px,-3.00px)} 66%{transform:translate(-3.00px,-5.20px)} 75%{transform:translate(-0.00px,-6.00px)} 83%{transform:translate(3.00px,-5.20px)} 91%{transform:translate(5.20px,-3.00px)} 100%{transform:translate(6.00px,-0.00px)}}@keyframes mtSpin{to{transform:rotate(360deg)}}
 .mt-track{position:absolute;left:0;right:0;top:56%;height:12px;background:repeating-linear-gradient(90deg,#8E5B3A 0 10px,transparent 10px 26px),linear-gradient(transparent 3px,#6B7A88 3px,#6B7A88 6px,transparent 6px);z-index:1}
 .mt-ground{position:absolute;left:0;right:0;bottom:0;top:60%;background:linear-gradient(#A7DB8B,#8CCB6A);display:flex;align-items:flex-end;justify-content:space-between;padding:0 3% 2%}
 .mt-benny{width:min(30%,190px);align-self:flex-end}.mt-benny svg{width:100%;height:auto;display:block}.mt-benny.dance{animation:mtDance .5s ease-in-out infinite alternate}@keyframes mtDance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-10px)}}
@@ -1159,7 +1161,9 @@ body.fresh-in #main{animation:frIn .25s ease-out}@keyframes frIn{from{opacity:.0
 .pz-peek{padding:8px 16px;font-size:18px}.pz-wrap{flex:1;min-height:0;display:flex}#pzSvg{width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;display:block}
 #pzSvg .pzp{cursor:grab}#pzSvg .pzp.ok{cursor:default;pointer-events:none}#pzSvg .pzp.lift{filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
 #pzSvg.pz-turning .pzp,#pzSvg.pz-turning .pzp *{filter:none!important}
-/* bird seed bag: tips over, seeds slide out of its mouth */
+/* bird seed: the big prize-picture bag everywhere except in the room, where the small bag tips over and the seeds slide out */
+.bs-room{display:none}.ritem .bs-room{display:inline}.ritem .bs-big{display:none}
+
 .bs-bag{transform-box:view-box;transform-origin:70px 90px;transition:transform .45s cubic-bezier(.5,-0.3,.6,1.5)}.ritem.spill .bs-bag{transform:rotate(-84deg)}
 .sp.g0,.sp.g1,.sp.g2,.sp.g3{opacity:0;transform:translate(var(--dx),var(--dy));transition:opacity .15s,transform .45s ease-out}.ritem.spill .sp{opacity:1;transform:none}
 #pzSvg.pz-won{animation:pzWon 1.4s ease-in-out}@keyframes pzWon{30%{transform:scale(1.03)}60%{transform:scale(.99)}}
@@ -1752,7 +1756,7 @@ let actx=null;
 function healAudio(){if(!actx)return;if(actx.state==='closed'){actx=null;return}
   if(actx.state!=='running'){const old=actx;const p=old.resume();const check=()=>{if(old.state!=='running'&&actx===old){try{old.close()}catch(e){}actx=null}};if(p&&p.then)p.then(()=>setTimeout(check,250),()=>{if(actx===old)actx=null});else setTimeout(check,250)}}
 let audioStale=false,ckW=0,ckT=0;
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){audioStale=true;vUnlocked=false;pauseTimer();try{WAB.clear()}catch(e){}try{stopVoice();stopSong();if(cur==='room')leaveRoomSounds();if(actx){const a=actx;actx=null;a.close()}}catch(e){}if(cur==='say'){Y.away=true;try{micStop()}catch(e){}stopVoice()}}else{vUnlocked=false;resumeTimer();if(cur==='say'&&Y.away){Y.away=false;Y.busy=false;Y.micOK=false;if(!(appleTouch&&SR&&!grownMode()&&S.micGranted&&sayRestart()))startSay()}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){audioStale=true;vUnlocked=false;pauseTimer();try{WAB.clear()}catch(e){}try{stopVoice(true);stopSong();if(cur==='room')leaveRoomSounds();if(actx){const a=actx;actx=null;a.close()}}catch(e){}if(cur==='say'){Y.away=true;try{micStop()}catch(e){}stopVoice(true)}}else{vUnlocked=false;resumeTimer();if(cur==='say'&&Y.away){Y.away=false;Y.busy=false;Y.micOK=false;if(!(appleTouch&&SR&&!grownMode()&&S.micGranted&&sayRestart()))startSay()}}});
 addEventListener('pageshow',()=>{audioStale=true;vUnlocked=false});addEventListener('blur',()=>{audioStale=true});
 function ac(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();actx._born=performance.now()}catch(e){}}if(actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}return actx}
 let CT=null;const sfxPool=[];
@@ -1825,7 +1829,9 @@ function unlockAudio(){try{if(navigator.audioSession&&!srS&&(cur!=='say'||sayDon
   const now=performance.now()/1000;let dead=false;if(actx&&actx.state==='running'&&ckW&&now-ckW>.6&&actx.currentTime-ckT<(now-ckW)*.3)dead=true;
   if(actx&&(audioStale||dead||actx.state==='closed')){try{actx.close()}catch(e){}actx=null}else if(actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}audioStale=false;ac();if(actx){ckW=now;ckT=actx.currentTime}try{const b=actx.createBuffer(1,1,22050),sn=actx.createBufferSource();sn.buffer=b;sn.connect(actx.destination);sn.start(0)}catch(e){}if(vUnlocked)return;vUnlocked=true;sfxPool.forEach(e=>{try{e.src=SILENT;const q=e.play();if(q&&q.catch)q.catch(()=>{})}catch(_){}});try{vEl.src=SILENT;const p=vEl.play();if(p&&p.catch)p.catch(()=>{vUnlocked=false})}catch(e){vUnlocked=false}}
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-function stopVoice(){playTok++;sayWaitTok++;try{if(waSrc)waSrc.stop()}catch(e){}try{if(typeof KB_SRC!=='undefined'){KB_SRC.forEach(x=>{try{x.stop()}catch(e){}});KB_SRC=[]}}catch(e){}waSrc=null;try{vEl.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+/* a pop-up's voice is protected (Dec 13 2026): it always finishes, even if the child taps on or another line wants to play (that line waits). Only leaving the app cuts it */
+let sayProtP=null;
+function stopVoice(force){if(sayProtP&&!force)return;if(force)sayProtP=null;playTok++;sayWaitTok++;try{if(waSrc)waSrc.stop()}catch(e){}try{if(typeof KB_SRC!=='undefined'){KB_SRC.forEach(x=>{try{x.stop()}catch(e){}});KB_SRC=[]}}catch(e){}waSrc=null;try{vEl.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function playClip(k,tok){return playSrc('data:audio/mpeg;base64,'+clips()[k],tok)}
 /* voice clips are decoded once and played through Web Audio: on iPhone this stays on the loud speaker while the microphone is in use,
    where an <audio> element gets turned down. If the sound engine is not ready, the <audio> element is used instead. */
@@ -1872,9 +1878,11 @@ const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 let sayCurP=null,sayCurTok=-1,sayWaitTok=0,lastTapT=-1e9;
 addEventListener('pointerdown',()=>{lastTapT=performance.now()},true);addEventListener('keydown',()=>{lastTapT=performance.now()},true);
 const userJustActed=()=>performance.now()-lastTapT<900;
-async function say(keys){
+async function say(keys,prot){
+  if(sayProtP){const pp=sayProtP;await Promise.race([pp,wait(12000)]);if(sayProtP===pp)sayProtP=null}
   if(sayCurP&&sayCurTok===playTok&&!userJustActed()){const my=++sayWaitTok;await Promise.race([sayCurP,wait(9000)]);if(my!==sayWaitTok)return}
-  const p=sayNow(keys);sayCurTok=playTok;sayCurP=p;return p}
+  const p=sayNow(keys);sayCurTok=playTok;sayCurP=p;if(prot||document.querySelector('#ov:not([hidden])')){sayProtP=p;p.finally(()=>{if(sayProtP===p)sayProtP=null})}return p}
+const sayP=k=>say(k,1);/* a line that pairs with a message box or banner: always finishes */
 async function sayNow(keys){if(performance.now()<audioHoldUntil)return;if(!Array.isArray(keys))keys=[keys];keys=keys.filter(Boolean);if(introKey){keys=[introKey,...keys];introKey=null}stopVoice();const tok=playTok;if(!S.settings.voice)return;
   if(!window.VOICE_CLIPS){await within(V_READY,15000);if(tok!==playTok)return}
   {const c0=clips();if(!PV_LOADED&&keys.some(k=>k.startsWith('pz_')&&!(c0&&c0['b_'+((PRIZE_BY[k.slice(3)]||{}).key)]))){await within(PV_READY,15000);if(tok!==playTok)return}}
@@ -2724,17 +2732,17 @@ const outNow=g=>typeof GAME_OUT!=='undefined'&&!!GAME_OUT[g]&&gameOut(g),menuOn=
   offGames=()=>{try{if(!Object.keys(GC_NAT).length)renderHome()}catch(e){}return Object.keys(GAME_CARD).filter(g=>GC_NAT[g]||(S.showDone||{})[g]!==undefined||(GAME_DONE[g]&&gameDone(g))||outNow(g)||(S.hideBasics&&['find','sound'].includes(g)))},gName=g=>GAME_NAME[g]||(typeof CAP_NAME!=='undefined'&&CAP_NAME[g])||(typeof GAME_OUT!=='undefined'&&GAME_OUT[g]?GAME_OUT[g][2]:g);
 const gamesDoneCount=()=>Object.keys(GAME_DONE).filter(g=>g!=='time'&&gameDone(g)).length;
 const ttUnlocked=()=>!!S.ttOn||gamesDoneCount()>=2||(S.settings&&S.settings.focus==='gk')||(typeof fillOpen==='function'&&fillOpen());
-/* TESTING (Dec 12 2026): treasure room time. A session (after 30+ minutes away) starts with 5 minutes; each prize won adds 1 minute;
+/* TESTING (Dec 12 2026): treasure room time. A session (after 30+ minutes away) starts with 3 minutes; each prize won adds 1 minute;
    time only runs while the treasure room is open. Under a minute: a warning. At zero: back to the menu and the room is grayed out until a new prize adds time */
 const TR_ON=()=>true;/* live for everyone Dec 13 2026 */
 const trClosed=()=>TR_ON()&&S&&(S.trMs||0)<=0;
 function trSayClosed(){say('tr_closed');toast('🔒 Earn some more prizes to reopen the treasure room!')}
 setInterval(()=>{try{if(!S||!TR_ON()||document.hidden)return;const now=Date.now();
-  if(now-(S.trLast||0)>30*60e3){S.trMs=Math.max(S.trMs||0,5*60e3);S.trWarn=0;S.trPend=S.pending||0}S.trLast=now;
+  if(now-(S.trLast||0)>30*60e3){S.trMs=Math.max(S.trMs||0,3*60e3);S.trWarn=0;S.trPend=S.pending||0}S.trLast=now;
   const pd=S.pending||0;if(S.trPend==null)S.trPend=pd;if(pd>S.trPend){S.trMs=(S.trMs||0)+(pd-S.trPend)*60e3;if(S.trMs>=60e3)S.trWarn=0;if(cur==='home')renderHome()}S.trPend=pd;
   if(cur==='room'&&!document.querySelector('#ov:not([hidden])')){S.trMs=Math.max(0,(S.trMs||0)-1000);
-    if(S.trMs<60e3&&S.trMs>0&&!S.trWarn){S.trWarn=1;say('tr_warn');toast('⏳ The treasure room is about to close. Earn some more prizes to keep playing here!')}
-    if(S.trMs<=0){S.trWarn=0;save();show('home');say('tr_closed');toast('🔒 Earn some more prizes to reopen the treasure room!');return}}
+    if(S.trMs<60e3&&S.trMs>0&&!S.trWarn){S.trWarn=1;sayP('tr_warn');toast('⏳ The treasure room is about to close. Earn some more prizes to keep playing here!')}
+    if(S.trMs<=0){S.trWarn=0;save();show('home');sayP('tr_closed');toast('🔒 Earn some more prizes to reopen the treasure room!');return}}
   if(now%10000<1000)save()}catch(e){}},1000);
 function renderHome(){{const rb=document.querySelector('.m-room');if(rb)rb.classList.toggle('tr-shut',!!trClosed())}
   /* a brand-new player just sees the games that fit them on the menu, with no 'new game' popups */
@@ -2747,7 +2755,7 @@ function renderHome(){{const rb=document.querySelector('.m-room');if(rb)rb.class
   $('#homeCount').textContent=`${S.owned.length} collected`;
   $('#hello').textContent=`Hi, ${prof().name}! Find letters, read words, and fill your treasure room.`;
   const sb=$('#soundBtn');sb.hidden=!['reading','both'].includes(S.settings.focus||'both')||!gameShown('sound');sb.classList.toggle('locked',!soundUnlocked());$('#art-sound').innerHTML=soundUnlocked()?ART_SOUND:LOCK_SVG;$('#soundSub').textContent=soundUnlocked()?'Find the picture for the letter':'Unlocks after 15 Find It rounds';checkSoundUnlock();if(S.soundOn&&S.unlockPending)setTimeout(()=>{if(cur==='home'&&S.unlockPending&&$('#ov').hidden)showUnlock()},700);
-  const bb=$('#bonusBtn');bb.hidden=!(S.bonus>0);bb.querySelector('.gift').innerHTML=GIFT_SVG;
+  const bb=$('#bonusBtn');bb.hidden=!(S.bonus>0);bb.querySelector('.gift').innerHTML=GIFT_SVG;bb.querySelector('b').textContent=S.bonus>1?`Bonus game! (${S.bonus})`:'Bonus game!';
   const pb=$('#pendingBtn');pb.hidden=S.pending<=0;pb.textContent=S.pending>1?`🎁 Pick your prizes! (${S.pending})`:'🎁 Pick your prize!';
   const row=$('#miniRow');const recent=S.owned.filter(id=>!(S.tgrp||{})[id]).slice(0,8).map(id=>PRIZE_BY[id]).filter(Boolean);
   row.innerHTML=recent.length?recent.map(p=>(S.tlead||{})[p.id]?trackBundleSVG(p):prizeSVG(p,S.decor[p.id])).join(''):'<span class="empty">Win a game to put your first trophy here.</span>';
@@ -3049,7 +3057,7 @@ function rollPool(){const owned=new Set(S.owned),out=[],usedKeys=new Set();
    /* the Dragon King keeps getting food offered, most often when it is tired (like the robot's batteries) */
    else if(hasDragon()&&dgKing()){const k=dgk(),nf=S.owned.filter(isFood).length,r=(k.dt>=DG_TRICKS&&k.dm+DGK_MOVES*nf>=40)||(nf&&k.dm>=DGK_MOVES)?0:nf||k.dm>5?.1:k.dm<=0?.3:k.dm<=2?.22:.16;if(Math.random()<r){const sl=out.map((_,i)=>i).filter(i=>out[i]!=='bat');if(sl.length)out[pick(sl)]='dfood'}}}
   /* TESTING (Dec 9 2026): bird seed for the Rainbow Parrot, about 1 chest in 10, only when there is none already */
-  if(seedOn()&&S.owned.includes(PAR_ID)&&!S.owned.some(isSeed)&&!out.includes('dfood')&&Math.random()<.1){out[rand(out.length)]='bseed'}
+  if(seedOn()&&S.owned.includes(PAR_ID)&&!S.owned.some(isSeed)&&!out.includes('dfood')&&Math.random()<.125){out[rand(out.length)]='bseed'}
   {const pp=pet(),has=batCount()>0,r=(PET_CMDS.every(petKnows)&&(pp.e||0)+PET_MAX*batCount()>=40)||(has&&pp.e>=PET_MAX)?0:has||pp.e>10?.1:pp.e<=0?.3:pp.e<=5?.22:.16;if(Math.random()<r){const sl=out.map((_,i)=>i).filter(i=>out[i]!=='dfood'&&out[i]!=='bseed');if(sl.length)out[pick(sl)]='bat'}}
   return out}
 const poolOk=id=>id==='bseed'?S.owned.includes(PAR_ID):id==='dfood'?dragonHatched()&&(dgKing()||(dragonSt().g||0)+S.owned.filter(isFood).length<DRAGON_MAX):id==='bat'?true:id.startsWith('st:')?!!STK_BY[id.slice(3)]:(!!PRIZE_BY[id]&&!S.owned.includes(id));
@@ -3445,7 +3453,14 @@ const SEED_BAG=`<g class="bs-bag"><path d="M70 64 C68 74 68 84 71 90 H89 C92 84 
   <path d="M70 64 C72 58 76 57 80 59 C84 57 88 58 90 64" fill="#C9A35E" stroke="#8C6A35" stroke-width="2" stroke-linejoin="round"/><path d="M71 65 C77 67 83 67 89 65" fill="none" stroke="#B5317A" stroke-width="2.2"/>
   <ellipse cx="80" cy="78" rx="5" ry="4" fill="#F2D16B" stroke="#8C6A35" stroke-width="1"/></g>`;
 const SEED_PTS=(()=>{const out=[];let r=11;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280};[[10,88],[20,84],[30,89],[40,85]].forEach(([cx,cy],g)=>{for(let k=0;k<6;k++)out.push([g,cx+(rnd()-.5)*9,cy+(rnd()-.5)*6,rnd(),k%3])});return out})();
-BASES.bseed=[2,'Bird Seed',()=>`<ellipse cx="50" cy="91" rx="44" ry="3.5" fill="#000" opacity=".08"/>${SEED_PTS.map(([g,x,y,a,c],n)=>`<ellipse class="sp g${g}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(2.6+a*1.2).toFixed(1)}" ry="${(2.2-a*.5).toFixed(1)}" fill="${['#F2D16B','#C8A060','#EFE6CC'][c]}" stroke="#6B4E22" stroke-width=".7" style="--dx:${(46-x).toFixed(1)}px;--dy:${(80-y).toFixed(1)}px;transition-delay:${(.35+n*.03).toFixed(2)}s"/>`).join('')}${SEED_BAG}`,{}];
+/* the prize picture: a big seed bag, centered, with BIRD SEED on it; in the room the small bag and the spilled pellets are used instead */
+const SEED_BIG=`<g class="bs-big"><ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".12"/>
+  <path d="M24 30 C18 52 17 76 24 90 H76 C83 76 82 52 76 30 C66 24 34 24 24 30Z" fill="#E2C48A" stroke="#8C6A35" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 30 C28 16 38 12 50 18 C62 12 72 16 76 30" fill="#D1AC66" stroke="#8C6A35" stroke-width="3" stroke-linejoin="round"/><path d="M26 31 C42 36 58 36 74 31" fill="none" stroke="#B5317A" stroke-width="3.5"/>
+  <rect x="27" y="44" width="46" height="30" rx="6" fill="#FFF7E3" stroke="#8C6A35" stroke-width="2"/>
+  <text x="50" y="57" text-anchor="middle" font-size="11" font-weight="800" font-family="Andika,Arial" fill="#7A5524">BIRD</text><text x="50" y="70" text-anchor="middle" font-size="11" font-weight="800" font-family="Andika,Arial" fill="#7A5524">SEED</text>
+  ${[[34,84],[44,86],[56,85],[66,83],[50,80]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="2.8" ry="1.9" fill="${['#F2D16B','#C8A060','#EFE6CC'][i%3]}" stroke="#6B4E22" stroke-width=".6"/>`).join('')}</g>`;
+BASES.bseed=[2,'Bird Seed',()=>`${SEED_BIG}<g class="bs-room"><ellipse cx="50" cy="91" rx="44" ry="3.5" fill="#000" opacity=".08"/>${SEED_PTS.map(([g,x,y,a,c],n)=>`<ellipse class="sp g${g}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(2.6+a*1.2).toFixed(1)}" ry="${(2.2-a*.5).toFixed(1)}" fill="${['#F2D16B','#C8A060','#EFE6CC'][c]}" stroke="#6B4E22" stroke-width=".7" style="--dx:${(46-x).toFixed(1)}px;--dy:${(80-y).toFixed(1)}px;transition-delay:${(.35+n*.03).toFixed(2)}s"/>`).join('')}${SEED_BAG}</g>`,{}];
 function ensureSeed(id){if(!PRIZE_BY[id])PRIZE_BY[id]={id,key:'bseed',tier:2,ci:7,pat:'plain',name:'Bird Seed',retired:true};return id}
 const newSeed=()=>ensureSeed('bseed.'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
 const isSeed=id=>!!(PRIZE_BY[id]&&PRIZE_BY[id].key==='bseed');
@@ -3468,19 +3483,14 @@ function parrotGo(sid,sd,pe){if(cur!=='room'||!sd.isConnected||!pe.isConnected)r
   const frames=[{transform:T([0,0]),t:0}];let t=0;const add=(dt,tr)=>{t+=dt;frames.push({transform:tr,t})};const D=[];
   add(450,T([seq[0][0]*.5,seq[0][1]*.5-60*k]));add(450,T(seq[0]));
   seq.forEach((p,g)=>{if(g){add(200,T([(seq[g-1][0]+p[0])/2,(seq[g-1][1]+p[1])/2-14*k]));add(160,T(p))}else add(300,T(p));D.push(t);add(140,T(p,35));add(120,T(p,8));add(140,T(p,35));add(60,T(p,35))});
-  /* the bag: grab it by the top with the beak (standing pose) */
-  const bag=sd.querySelector('.bs-bag'),BR=bag.getBoundingClientRect(),grab=[BR.left+BR.width*.5-74*k-A.left,BR.top+BR.height*.25-42*k-A.top],last=seq[3];
-  add(220,T([(last[0]+grab[0])/2,(last[1]+grab[1])/2-16*k]));add(200,T(grab));const tGrab=t;add(250,T(grab));
-  const total=t;squawk();fb.animate(frames.map(f=>({transform:f.transform,offset:f.t/total})),{duration:total,easing:'linear',fill:'forwards'});
+  const total=t;squawk();const an=fb.animate(frames.map(f=>({transform:f.transform,offset:f.t/total})),{duration:total,easing:'linear',fill:'forwards'});
   D.forEach((d,i)=>setTimeout(()=>{sd.querySelectorAll('.sp.g'+[3,2,1,0][i]).forEach(e=>e.style.opacity=0);sNom()},d+130));
+  /* the empty bag fades away while the parrot eats (Dec 13 2026) */
+  const bag=sd.querySelector('.bs-bag');if(bag){bag.style.transition='opacity '+((D[3]-D[0]+600)/1000).toFixed(2)+'s linear';setTimeout(()=>{bag.style.opacity=0},D[0])}
   setTimeout(()=>{VRATE=1.22;Promise.resolve(say('par_yum')).then(()=>{VRATE=1},()=>{VRATE=1});burst(fb,'💖',5)},D[3]+500);
-  setTimeout(()=>{/* bag now hangs from the beak */const bw=BR.width/W*100,bh=BR.height/W*100;const bg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    bg.setAttribute('viewBox','66 56 28 36');bg.style.cssText=`position:absolute;left:${74-bw*.5}%;top:${40}%;width:${Math.max(bw,bh*28/36)}%;transform:rotate(-12deg)`;bg.innerHTML=SEED_BAG.replace('class="bs-bag"','');fb.appendChild(bg);
-    S.owned=S.owned.filter(x=>x!==sid);S.stored=(S.stored||[]).filter(x=>x!==sid);delete S.placed[sid];S.seedsEaten=(S.seedsEaten||0)+1;save();sd.remove();squawk(.05);
-    /* up and away with the bag, then back down to the perch */
-    const up=[grab[0]+60*k,-A.top-W*1.6];const a2=fb.animate([{transform:T(grab)},{transform:T([grab[0]+20*k,grab[1]-50*k],-8)},{transform:T(up,-15)}],{duration:1300,easing:'ease-in',fill:'forwards'});
-    a2.onfinish=()=>{bg.remove();const top=[-40*k,-A.top-W*1.6];const a3=fb.animate([{transform:T(top,10)},{transform:T([-10*k,-50*k],4)},{transform:T([0,0])}],{duration:1400,delay:500,easing:'ease-out',fill:'forwards'});
-      a3.onfinish=()=>{pe.innerHTML=keep;fb.remove();squawk(.05)}}},tGrab)}
+  setTimeout(()=>{S.owned=S.owned.filter(x=>x!==sid);S.stored=(S.stored||[]).filter(x=>x!==sid);delete S.placed[sid];S.seedsEaten=(S.seedsEaten||0)+1;save();sd.remove();
+    /* back up to the perch */const last=seq[3];const back=fb.animate([{transform:T(last)},{transform:T([last[0]*.5,last[1]*.5-70*k])},{transform:T([0,0])}],{duration:1200,delay:700,easing:'ease-in-out',fill:'forwards'});
+    back.onfinish=()=>{pe.innerHTML=keep;fb.remove();squawk(.05)}},total+150)}
 function ensureFood(id){if(!PRIZE_BY[id])PRIZE_BY[id]={id,key:'dfood',tier:2,ci:7,pat:'plain',name:'Dragon Food',retired:true};return id}
 const newFood=()=>ensureFood('dfood.'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
 const isFood=id=>!!(PRIZE_BY[id]&&PRIZE_BY[id].key==='dfood');
@@ -3901,9 +3911,17 @@ const WF_ALT={
   'a':[['M84 82 C72 62 32 64 32 97 C32 132 80 130 84 104 L84 70','M84 70 L84 116 C84 128 94 128 98 118']],/* tail curling up at the bottom */
   '2':[['M30 46 C32 14 90 14 90 46 C88 70 54 90 28 125 H94']],
   /* k: the old wide, low arms; narrow arms from the middle; the leg starting partway along the arm */
+  /* y with a curved top: a cup then the tail, or all in one line */
+  'y':[['M30 70 C30 112 90 112 90 70','M90 70 L84 132 C80 160 52 160 44 150'],['M30 70 C30 112 90 112 90 70 L84 132 C80 160 52 160 44 150'],['M30 70 C32 108 60 116 76 106','M90 70 L44 158']],
   'k':[['M34 15 L34 125','M84 68 L35 100','M35 100 L86 125'],['M34 15 L34 125','M66 60 L35 90','M35 90 L68 125']]};
 /* letters where extra lines that aren't part of the letter must not be accepted (an f whose stem closes into a triangle with the cross line) */
-const WF_HIK={f:.5};
+const WF_HIK={};
+/* Dec 13 2026: spots that tell look-alike letters apart (in the letter's own 0-120 box, after the child's letter is fitted to it).
+   no: ink must NOT come this close (an e has an opening at the lower right; an f's stem and cross line never close into a triangle);
+   need: ink MUST reach here (an a needs its little line at the bottom right, or it's just an o) */
+const WF_ZONE={e:{no:[[91,106]],r:6.5},f:{no:[[60,88],[64,82]],r:6},a:{need:[[84,120]],r:4.5}};
+function wfZoneBad(ch,ink,T){const z=WF_ZONE[ch];if(!z||!T)return false;const pts=ink.flat().map(q=>wfTx(T,q)),d=pt=>Math.min(...pts.map(m=>Math.hypot(m[0]-pt[0],m[1]-pt[1])));
+  return (z.no||[]).some(pt=>d(pt)<z.r)||(z.need||[]).some(pt=>d(pt)>z.r)}
 function wfHud(){const p=$('#wPips');if(p)starRow(p,wNeed(),WT.count);const c=$('#wCount');if(c)c.innerHTML=capCount('write')}
 function wfPhasePop(ph,after){const f=WF();sFan();try{confetti()}catch(e){}const k='wf_ph'+ph;say(k);
   ov(`<div class="big-prize wf-pop">✍️</div><h2>${ph===1?'You\'re ready to write on your own!':ph===2?'Next step: the letter hides!':ph===3?'Next step: write the whole letter!':'Next step: write from memory!'}</h2><p>${LINES[k]}</p>`,[{label:'Let’s write!',cls:'green big',fn:after}])}
@@ -3966,10 +3984,15 @@ function wfStroke(A){const f=WF(),F=WT.ff,tol=wfTol();if(!F||F.si>=F.pts.length&
   if(!r.ok&&F.altPts)for(let ai=0;ai<F.altPts.length;ai++){const r2=wfWhole(F.ink,F.altPts[ai],tl,WF_HIK[F.ch]||2.3);if(r2.ok){r=r2;F.alt=ai;break}}
   /* checks of order and direction use whichever way of writing it matched */
   let PTS=F.alt>=0?F.altPts[F.alt]:F.pts;
+  if(r.ok&&wfZoneBad(F.ch,F.ink,r.T)){r.ok=false;wfWholeFail(F);return}
   if(r.ok){F.T=r.T;WT.busy=true;$('#wfInk').classList.add('all-ok');
     /* order tip: same number of lines, but not in the usual order. A line drawn backwards: it matches its wanted line better reversed. */
-    const ordBad=(P0,T)=>F.ink.length===P0.length&&!F.ink.every((a,k)=>{const P=wfRes(a,18).map(q=>wfTx(T,q)),E=wfIsDot(P0[k])?null:wfRes(P0[k],18);return !E||Math.min(P.reduce((x,q,j)=>x+Math.hypot(q[0]-E[j][0],q[1]-E[j][1]),0),P.reduce((x,q,j)=>x+Math.hypot(q[0]-E[17-j][0],q[1]-E[17-j][1]),0))/18<tol*3});
-    const backBad=(P0,T)=>F.ink.some(a=>{if(wfLen(a)<12)return false;const P=wfRes(a,18).map(q=>wfTx(T,q));let bf=1e9,br=1e9;P0.forEach(E0=>{if(wfIsDot(E0))return;const E=wfRes(E0,18);let df=0,dr=0;for(let j=0;j<18;j++){df+=Math.hypot(P[j][0]-E[j][0],P[j][1]-E[j][1]);dr+=Math.hypot(P[j][0]-E[17-j][0],P[j][1]-E[17-j][1])}if(Math.min(df,dr)<Math.min(bf,br)){bf=df;br=dr}});return br<bf*.6&&bf/18>tol*1.2});
+    const ordBad=(P0,T)=>P0.filter(E=>!wfIsDot(E)).length>1&&F.ink.length===P0.length&&!F.ink.every((a,k)=>{const P=wfRes(a,18).map(q=>wfTx(T,q)),E=wfIsDot(P0[k])?null:wfRes(P0[k],18);return !E||Math.min(P.reduce((x,q,j)=>x+Math.hypot(q[0]-E[j][0],q[1]-E[j][1]),0),P.reduce((x,q,j)=>x+Math.hypot(q[0]-E[17-j][0],q[1]-E[17-j][1]),0))/18<tol*3});
+    /* a loop (0, 9, o...) can start anywhere on the circle, so point-by-point can't tell its direction: compare which way it turns instead (Dec 13 2026) */
+    const area=P=>{let a=0;for(let j=0;j<P.length;j++){const q=P[j],r2=P[(j+1)%P.length];a+=q[0]*r2[1]-r2[0]*q[1]}return a/2},loopy=P=>Math.abs(area(P))>.03*Math.pow(wfLen(P),2);
+    const backBad=(P0,T)=>F.ink.some(a=>{if(wfLen(a)<12)return false;const P=wfRes(a,18).map(q=>wfTx(T,q));let bf=1e9,br=1e9,bE=null;P0.forEach(E0=>{if(wfIsDot(E0))return;const E=wfRes(E0,18);let df=0,dr=0;for(let j=0;j<18;j++){df+=Math.hypot(P[j][0]-E[j][0],P[j][1]-E[j][1]);dr+=Math.hypot(P[j][0]-E[17-j][0],P[j][1]-E[17-j][1])}if(Math.min(df,dr)<Math.min(bf,br)){bf=df;br=dr;bE=E}});
+      if(bE&&loopy(bE)){const Pf=wfRes(a,40).map(q=>wfTx(T,q));return loopy(Pf)&&Math.sign(area(Pf))!==Math.sign(area(bE))}
+      return br<bf*.6&&bf/18>tol*1.2});
     let ob=ordBad(PTS,r.T),back=backBad(PTS,r.T);
     /* written another accepted way (an 8 started in the middle, say): judge the order against that way instead */
     if((ob||back)&&F.altPts)for(let ai=0;ai<F.altPts.length;ai++){const r2=wfWhole(F.ink,F.altPts[ai],tl,WF_HIK[F.ch]||2.3);if(r2.ok&&!ordBad(F.altPts[ai],r2.T)&&!backBad(F.altPts[ai],r2.T)){F.alt=ai;PTS=F.altPts[ai];F.T=r2.T;ob=false;back=false;break}}
@@ -4249,7 +4272,7 @@ const MT_ENGINE=`<svg viewBox="0 0 160 112" class="mt-eng" preserveAspectRatio="
   <g class="mt-wheel" stroke="#2A2F3A" stroke-width="2.4"><circle cx="38" cy="98" r="13" fill="#4A5560"/><circle cx="38" cy="98" r="4" fill="#C9D2DA"/><path d="M38 86 V110 M26 98 H50" stroke-width="2"/></g>
   <g class="mt-wheel" stroke="#2A2F3A" stroke-width="2.4"><circle cx="76" cy="98" r="13" fill="#4A5560"/><circle cx="76" cy="98" r="4" fill="#C9D2DA"/><path d="M76 86 V110 M64 98 H88" stroke-width="2"/></g>
   <g class="mt-wheel" stroke="#2A2F3A" stroke-width="2.4"><circle cx="124" cy="100" r="11" fill="#4A5560"/><circle cx="124" cy="100" r="3.5" fill="#C9D2DA"/><path d="M124 89 V111 M113 100 H135" stroke-width="2"/></g>
-  <path d="M38 98 L124 100" stroke="#C9D2DA" stroke-width="4" stroke-linecap="round"/></svg>`;
+  <g class="mt-rod"><path d="M38 98 L124 99" stroke="#C9D2DA" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="98" r="2.6" fill="#8A97A3"/><circle cx="76" cy="98" r="2.6" fill="#8A97A3"/><circle cx="124" cy="99" r="2.4" fill="#8A97A3"/></g></svg>`;
 const MT_CC=['#FF8C42','#4CB3F5','#FFC93C','#7BCB5A','#E86AA6'];
 /* the big train's car: a double-decker, one fruit up top and one below, so five cars make a ten-frame (top row first) */
 function mtCartBig(n,D=2){if(D>2)return mtCartDeck(n,D);const c=MT_CC[(n-1)%5],bin=(y)=>`<rect x="4" y="${y+5}" width="92" height="34" rx="7" fill="${c}"/><rect x="1" y="${y}" width="98" height="9" rx="4" fill="${c}" style="filter:brightness(1.18)"/>`;
@@ -4365,9 +4388,11 @@ skillAdd=(dom,what,ok,w=1,src,nOpt=0)=>{let d=typeof what==='number'?what:SK_D[w
   if(!note){const g=nOpt>1?1/nOpt:0;P=g+(1-g)/(1+Math.exp((gap-SK_C)/SK_S));const K=SK_K*(1+.5*Math.max(0,1-s.n/SK_NEWN))*w*(SK_W[src]??1);
     /* if a right answer here would earn less than 0.1, a wrong one costs nothing either (Dec 8 2026) */
     let up=K*(1-P);if(SK_GAINCAP[src]!=null)up=Math.min(up,SK_GAINCAP[src]);if(up<.1)note='too easy for this player to count: no change'}
-  if(!note){const g=nOpt>1?1/nOpt:0;P=g+(1-g)/(1+Math.exp((gap-SK_C)/SK_S));const K=SK_K*(1+.5*Math.max(0,1-s.n/SK_NEWN))*w*(SK_W[src]??1);dv=K*((ok?1:0)-P);/* quick, easy games (writing a letter, tapping a letter) can add at most a small amount per answer */if(dv>0&&SK_GAINCAP[src]!=null)dv=Math.min(dv,SK_GAINCAP[src]);
+  if(!note){const g=nOpt>1?1/nOpt:0;P=g+(1-g)/(1+Math.exp((gap-SK_C)/SK_S));/* catch-up (Dec 13 2026): when the last 10-30 answers run well above (or below) what the score expects, the score moves faster (up to 3 times) until it catches up */
+    const rs=s.rs||[],mr=rs.length>=10?rs.reduce((a,b)=>a+b,0)/rs.length:0,boost=1+Math.min(2,Math.max(0,(Math.abs(mr)-.05)*20));
+    const K=SK_K*(1+.5*Math.max(0,1-s.n/SK_NEWN))*w*(SK_W[src]??1)*boost;dv=K*((ok?1:0)-P);s.rs=rs.concat([(ok?1:0)-P]).slice(-30);/* quick, easy games (writing a letter, tapping a letter) can add at most a small amount per answer */if(dv>0&&SK_GAINCAP[src]!=null)dv=Math.min(dv,SK_GAINCAP[src]);
     s.v=Math.max(0,Math.min(1000,s.v+dv));s.n++;
-    note=`expected ${Math.round(P*100)}% right · ${SK_LBL[src]||src} counts ×${(w*(SK_W[src]??1)).toFixed(2)}${cal?` · rating corrected ${cal>0?'+':''}${Math.round(cal)} from play`:''}`;skCalAdd(src||String(what),d0,P,ok)}
+    note=`expected ${Math.round(P*100)}% right · ${SK_LBL[src]||src} counts ×${(w*(SK_W[src]??1)).toFixed(2)}${boost>1.01?` · catching up ×${boost.toFixed(1)}`:''}${cal?` · rating corrected ${cal>0?'+':''}${Math.round(cal)} from play`:''}`;skCalAdd(src||String(what),d0,P,ok)}
   /* every answer goes in the score log (grown-ups' page): when, which game, item rating, expected chance, right or not, how much the score moved */
   k.log=(k.log||[]).concat([[Date.now(),dom,src||String(what),Math.round(d),Math.round(v0),ok?1:0,Math.round((s.v-v0)*100)/100,P==null?-1:Math.round(P*100),note.split(' · ')[0]]]).slice(-4000);
   try{skHud(dom,s.v-v0,ok,d,src||String(what),note)}catch(e){}
@@ -4458,7 +4483,7 @@ const MT_LV2=[{max:3,name:'Adding, totals up to 3'},{max:4,name:'Adding, totals 
   {big:1,d:4,max:20,amin:9,bmax:8,name:'4-deck train: adding up to 20'},{big:1,d:4,max:20,mix:.5,smax:20,amin:11,bmax:8,name:'4-deck train: adding and subtraction to 20'}];
 const MT_BIG0=11,MT_DECK0=15,mtTop=()=>MT_LV.length-1;/* deck trains live for everyone Dec 12 2026 *//* big train live for everyone Dec 8 2026 */
 MT_LV.length=0;MT_LV.push(...MT_LV2);
-function mtL(){const m=MTS();if(m.lvv!==2&&m.lvv!==3){/* first ladder to the second */m.lv=[0,1,2,5,7,4,6,8,9][m.lv||0]??(m.lv||0);m.lvv=2}if(m.lvv===2){/* second ladder to this one */m.lv=[0,1,2,5,6,7,8,9,9,10][m.lv||0]??(m.lv||0);m.lvv=3}return MT_LV[Math.min(m.lv,MT_LV.length-1)]||MT_LV[0]}
+function mtL(){const m=MTS();if(MT.pL!=null&&!MT.inD&&MT_LV[MT.pL])return MT_LV[MT.pL];if(m.lvv!==2&&m.lvv!==3){/* first ladder to the second */m.lv=[0,1,2,5,7,4,6,8,9][m.lv||0]??(m.lv||0);m.lvv=2}if(m.lvv===2){/* second ladder to this one */m.lv=[0,1,2,5,6,7,8,9,9,10][m.lv||0]??(m.lv||0);m.lvv=3}return MT_LV[Math.min(m.lv,MT_LV.length-1)]||MT_LV[0]}
 
 /* back from another app: the voice was stopped when the app was put away, so say again what the child is being asked */
 addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||cur!=='train'||!MT)return;setTimeout(()=>{if(cur==='train'&&MT&&MT.lastSay&&(MT.need||MT.take||MT.busy))say(MT.lastSay)},900)});
@@ -4497,7 +4522,10 @@ function mtOpts(ans,max){let o=[ans-1,ans,ans+1];if(ans<=1)o=[1,2,3].filter(x=>x
 function startTrain(tut){if(!S.mtRun)sklSync('train');const m=MTS();show('train');MT={count:S.mtRun?S.mtRun.count:0,steps:null,si:0,busy:false,inCar:0,f:'apple',carN:0,eq:[]};mtDraw();mtHud();needChunks(['mt_intro','mtg_0','mts_intro']);
   if(!m.tut||tut===true){MT.g=(MT.g||0)+1;MT.steps=mtTutSteps();MT.tut=1;mtBub(['mt_intro']);const t0=Date.now();Promise.race([Promise.resolve(say('mt_intro')),wait(7000)]).then(()=>setTimeout(()=>{if(cur==='train'&&MT.tut)mtStep()},Math.max(250,1200-(Date.now()-t0))))}
   else mtNextProb()}
-function mtNextProb(){/* a stray fruit left floating from an old drag (held over 15 s) is cleared */document.querySelectorAll('body > .mt-ghost').forEach(e=>{if(Date.now()-(+e.dataset.t||0)>15000)e.remove()});const m=MTS(),L=mtL();if(L.d&&!(m.deckIntro||{})[L.d]){(m.deckIntro=m.deckIntro||{})[L.d]=1;save();MT.g=(MT.g||0)+1;mtBigCars();mtCars().forEach(x=>{x.innerHTML='';delete x.dataset.res});{const bk=$('#mtBasket');if(bk)bk.innerHTML=''}MT.steps=[{say:'mt_deck'+L.d}];MT.si=0;MT.prob=null;mtStep();return}if(L.big&&!m.bigIntro){m.bigIntro=1;save();MT.g=(MT.g||0)+1;MT.steps=[{say:'mt_big'}];MT.si=0;MT.prob=null;mtStep();return}if(!L.big&&(L.sub||L.mix)&&!m.subTut){MT.g=(MT.g||0)+1;MT.steps=mtSubTutSteps();MT.si=0;MT.prob=null;mtStep();return}
+function mtNextProb(){/* a stray fruit left floating from an old drag (held over 15 s) is cleared */document.querySelectorAll('body > .mt-ghost').forEach(e=>{if(Date.now()-(+e.dataset.t||0)>15000)e.remove()});
+  /* Dec 13 2026: about 1 problem in 3 comes from the next level up (a stretch), so she meets the harder kind (the double-decker train at level 11, say) before her score gets there, and lands near 80% right */
+  MT.pL=null;{const m0=MTS();if(skOnly('train')&&(m0.lv||0)<mtTop()&&Math.random()<.35)MT.pL=(m0.lv||0)+1}
+  const m=MTS(),L=mtL();if(L.d&&!(m.deckIntro||{})[L.d]){(m.deckIntro=m.deckIntro||{})[L.d]=1;save();MT.g=(MT.g||0)+1;mtBigCars();mtCars().forEach(x=>{x.innerHTML='';delete x.dataset.res});{const bk=$('#mtBasket');if(bk)bk.innerHTML=''}MT.steps=[{say:'mt_deck'+L.d}];MT.si=0;MT.prob=null;mtStep();return}if(L.big&&!m.bigIntro){m.bigIntro=1;save();MT.g=(MT.g||0)+1;MT.steps=[{say:'mt_big'}];MT.si=0;MT.prob=null;mtStep();return}if(!L.big&&(L.sub||L.mix)&&!m.subTut){MT.g=(MT.g||0)+1;MT.steps=mtSubTutSteps();MT.si=0;MT.prob=null;mtStep();return}
   const p=mtGen();MT.g=(MT.g||0)+1;MT.steps=mtProbSteps(p);MT.si=0;MT.prob=p;MT.first=true;mtStep()}
 function mtHud(){const p=$('#mtPips');if(p)starRow(p,capNeed('train',5),MT.count);const c=$('#mtCount');if(c)c.innerHTML=capCount('train')}
 function mtDraw(){const sc=$('#mtScene');if(!sc)return;
@@ -6123,11 +6151,11 @@ const SKH_OFF=['home','settings','who','newp','splash','room','shop','studio'];
 const SK_HUD_ALL=false;/* the live box is for the test profile only; everyone else has the score log in the grown-ups' page */
 function skHudShow(){let el=$('#skHud');const on=(prof().kind==='test'||SK_HUD_ALL)&&!SKH_OFF.includes(cur);if(!el){if(!on)return;el=document.createElement('div');el.id='skHud';el.className='sk-hud';el.innerHTML='<div class="skh-s"></div><div class="skh-l"></div>';document.body.appendChild(el)}
   el.hidden=!on;if(on)skHudDraw()}
-function skHudDraw(){const el=$('#skHud');if(!el||!S.sk)return;el.querySelector('.skh-s').innerHTML=`📖 <b>${S.sk.r.v.toFixed(1)}</b> &nbsp; 🔢 <b>${S.sk.m.v.toFixed(1)}</b>`}
+function skHudDraw(){return;const el=$('#skHud');if(!el||!S.sk)return;el.querySelector('.skh-s').innerHTML=`📖 <b>${S.sk.r.v.toFixed(1)}</b> &nbsp; 🔢 <b>${S.sk.m.v.toFixed(1)}</b>`}
 function skHud(dom,dv,ok,d,src,note){if(prof().kind!=='test'&&!SK_HUD_ALL)return;skHudShow();const el=$('#skHud');if(!el||el.hidden)return;skHudDraw();
-  const L=el.querySelector('.skh-l'),row=document.createElement('div'),sg=dv>0.05?'+':dv<-0.05?'−':'±';
-  row.className='skh-r '+(dv>0.05?'up':dv<-0.05?'dn':'z');row.innerHTML=`${ok?'✓':'✗'} ${dom==='r'?'📖':'🔢'} <b>${sg}${Math.abs(dv).toFixed(1)}</b> <small>${esc(src)} ${d!=null?' · item '+Math.round(d):''}${note?' · '+esc(note):''}</small>`;
-  L.prepend(row);while(L.children.length>3)L.lastChild.remove();el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+  /* Dec 13 2026: just a small, quiet flash of the change and the question's difficulty, then it fades away (no box) */
+  const sg=dv>0.05?'+':dv<-0.05?'−':'±';el.className='sk-hud '+(dv>0.05?'up':dv<-0.05?'dn':'z');el.innerHTML=`${sg}${Math.abs(dv).toFixed(1)} <small>· difficulty ${d!=null?Math.round(d):'?'}</small>`;
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function skSetView(){const k=SK();ov(`<h2>Set the scores</h2><p class="note">Test profile only. Sets this player's scores right now; games that open at these scores open too.</p>
   <label class="sk-in">📖 Literacy <input id="skSetR" type="number" min="0" max="1000" value="${Math.round(k.r.v)}"></label><label class="sk-in">🔢 Math <input id="skSetM" type="number" min="0" max="1000" value="${Math.round(k.m.v)}"></label>`,
   [{label:'Set',cls:'green big',fn:()=>{const r=+$('#skSetR').value,m=+$('#skSetM').value;[['r',r],['m',m]].forEach(([d,v])=>{if(isFinite(v)){k[d].v=Math.max(0,Math.min(1000,v));k[d].v0=k[d].v}});
@@ -7908,13 +7936,13 @@ function lvBonus(){S.lvups=(S.lvups||0)+1;const b=S.lvups%2===0;if(b)S.bonus=(S.
 function lvToast(txt,ms=3600){const b=lvBonus();toast(b?txt+' 🎁 You earned a bonus game!':txt,b?6000:ms);if(b)setTimeout(()=>{sFan();say('lvup_bonus')},400);return b}
 const LVB_HTML='<p class="lvb">🎁 And you earned a bonus game!</p>';
 /* the first treasure picked each day earns a bonus game */
-function dayBonus(){const d=new Date().toDateString();if(S.dayPrize===d)return false;S.dayPrize=d;S.bonus=(S.bonus||0)+1;save();setTimeout(()=>{toast('Your first treasure today! 🎁 You earned a bonus game!',6000);say('day_bonus')},1800);return true}
+function dayBonus(){const d=new Date().toDateString();if(S.dayPrize===d)return false;S.dayPrize=d;S.bonus=(S.bonus||0)+1;save();setTimeout(()=>{toast('Your first treasure today! 🎁 You earned a bonus game!',6000);say('day_bonus',1)},1800);return true}
 /* rare treats: each milestone gives one bonus game, once */
 const MS_WHY={math10:'You reached double-digit numbers!',loop1:'You built a whole train loop!',place5:'You put 5 toys in your room!',legend1:'You put a legendary prize in your room!',combo1:'You made your first pair!',master1:'A letter reached silver and you said it 3 times!',p25:'You won 25 prizes!',p50:'You won 50 prizes!'};
-function milestone(k){S.ms=S.ms||{};if(S.ms[k])return;S.ms[k]=Date.now();S.bonus=(S.bonus||0)+1;save();setTimeout(()=>{toast((MS_WHY[k]||'')+' You earned a bonus game!',6000);say(LINES['ms_'+k]?'ms_'+k:'surprise')},1200)}
+function milestone(k){S.ms=S.ms||{};if(S.ms[k])return;S.ms[k]=Date.now();S.bonus=(S.bonus||0)+1;save();setTimeout(()=>{toast((MS_WHY[k]||'')+' You earned a bonus game!',6000);sayP(LINES['ms_'+k]?'ms_'+k:'surprise')},1200)}
 /* a letter finished all the way through gold: remember the order, and every 5th one earns a bonus game */
 function letterDone(L){S.doneOrder=S.doneOrder||LETTERS.filter(x=>x!==L&&doneL(x));if(S.doneOrder.includes(L))return;S.doneOrder.push(L);
-  if(S.doneOrder.length%5===0){S.bonus=(S.bonus||0)+1;save();setTimeout(()=>{toast('You finished five more letters! You earned a bonus game!',6000);say('ms_done5')},2600)}}
+  if(S.doneOrder.length%5===0){S.bonus=(S.bonus||0)+1;save();setTimeout(()=>{toast('You finished five more letters! You earned a bonus game!',6000);sayP('ms_done5')},2600)}}
 function checkMaster(){return;if(LETTERS.some(L=>tierOf(L)>=1&&((S.stats[L]||{}).s||0)>=3))milestone('master1')}
 /* ===== MATH ===== */
 /* ---------- HANDWRITTEN NUMBERS: a point-cloud matcher ($P) that also learns each child's own way of writing ---------- */
@@ -8914,7 +8942,7 @@ let SKL_OFF=0;
 function sklP(dom,d,nOpt){const th=skillScore(dom)+SKL_OFF,g=nOpt>1?1/nOpt:0;return g+(1-g)/(1+Math.exp((d-th-SK_C)/SK_S))}
 /* the level (index) whose expected success is closest to the target */
 function sklPick(dom,ds,nOpt){/* a higher level is never rated easier than the one below it */ds=ds.reduce((o,d,i)=>o.concat(i?Math.max(d,o[i-1]+8):d),[]);let best=0,bd=9;ds.forEach((d,i)=>{const x=Math.abs(sklP(dom,d,nOpt)-SKL_TARGET);if(x<bd-1e-9){bd=x;best=i}});return best}
-function sklMtD(L){const m=MTS(),keep=m.lv;let t=0,n=0;try{m.lv=L;for(let i=0;i<14;i++){const p=mtGen();if(p&&p.parts){t+=mtProbD(p);n++}}}catch(e){}m.lv=keep;return (n?t/n:300)+6*L}
+function sklMtD(L){const m=MTS(),keep=m.lv;let t=0,n=0;MT.inD=1;try{m.lv=L;for(let i=0;i<14;i++){const p=mtGen();if(p&&p.parts){t+=mtProbD(p);n++}}}catch(e){}MT.inD=0;m.lv=keep;return (n?t/n:300)+6*L}
 const SKL_GAMES={
   fill:{dom:'r',ds:()=>ADV_D.fill,n:4,pick:ds=>advPickLv('fill',ds),get:()=>advS('fill').lv,set:v=>{const a=advS('fill');a.lv=v;a.since=0;a.hist=[]}},
   mean:{dom:'r',ds:()=>ADV_D.mean,n:4,pick:ds=>advPickLv('mean',ds),get:()=>advS('mean').lv,set:v=>{const a=advS('mean');a.lv=v;a.since=0;a.hist=[]}},
