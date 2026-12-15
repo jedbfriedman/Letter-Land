@@ -6681,7 +6681,7 @@ const MY_LV=[{r:2,c:1,mx:1},{r:3,c:1,mx:3},{r:3,c:1,mx:3,o:1},{r:4,c:1,mx:4,o:1}
 const MY_GUIDED=10;
 /* Dec 14 2026: Mystery Match ratings on the math scale, by level (2 friends ... 4 friends and 3 groups). Was 300 + 40 per level, a guess that put
    the 2-friend puzzle at 300, so a 270 player was stuck on it. Re-set from Jed's daughter's play: she handled 4 friends and 2 groups well at about 270 */
-const MY_D=[130,160,180,200,220,230,245,258,280,295,320,350];
+const MY_D=[100,130,150,170,195,240,270,310,360,420,510,620];
 const MY_NEW=['','Three friends now!','New clue: "or"!','Four friends!','Trickier clues!','Two groups to solve!','Clues that link two groups!','Four friends and two groups!','Super tricky clues!','Three groups!','Four friends and three groups!','Master detective!'];
 const MYS=()=>{const M=S.mys||(S.mys={lv:0,hist:[],atLv:0,done:0,cur:null});if(!M.v63){M.v63=1;M.lv=[0,1,5,3,9,7,10][M.lv]||0;M.cur=null;M.hist=[];M.atLv=0}M.max=Math.max(M.max||0,M.lv);return M};
 const myNm=(c,it)=>MY_CATS[c].items[it][2],myBot=ri=>MY_BOTS[ri][0];
@@ -7642,7 +7642,7 @@ Object.assign(MYTHIC,{chalk:{id:'chalkboard.gold.plain',flag:'chalkGiven',h:'100
    Kept separate: the Robot Crown (robot tricks) and the Prize Combiner (200 prizes).
    Switching over keeps every Mythic a player has and gives nothing automatically: milestones already reached count as used;
    a player whose Mythics aren't the start of the list has them swapped for the start of the list (Jed's OK, Dec 14). */
-const MYTH_SEQ=['quill','box','wand','tele','book','sleuth','clock','slide','type','egg','rocket','chalk','owl'];
+const MYTH_SEQ=['quill','box','wand','tele','book','sleuth','clock','egg','chalk','rocket','slide','type','owl'];
 const MSEQ_ON=()=>{try{return prof().kind==='test'}catch(e){return false}};
 let MSEQ_H=null;
 const mseqOwned=k=>{const M=MYTHIC[k];return !!M&&(S.owned.includes(M.id)||!!S[M.flag])};
