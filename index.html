@@ -7643,7 +7643,8 @@ Object.assign(MYTHIC,{chalk:{id:'chalkboard.gold.plain',flag:'chalkGiven',h:'100
    Switching over keeps every Mythic a player has and gives nothing automatically: milestones already reached count as used;
    a player whose Mythics aren't the start of the list has them swapped for the start of the list (Jed's OK, Dec 14). */
 const MYTH_SEQ=['quill','box','wand','tele','book','sleuth','clock','egg','chalk','rocket','slide','type','owl'];
-const MSEQ_ON=()=>{try{return prof().kind==='test'}catch(e){return false}};
+/* Dec 17 2026: the Mythic sequence is on for everyone */
+const MSEQ_ON=()=>true;
 let MSEQ_H=null;
 const mseqOwned=k=>{const M=MYTHIC[k];return !!M&&(S.owned.includes(M.id)||!!S[M.flag])};
 function mseqMigrate(){if(!MSEQ_ON()||S.mseqV)return;S.mseqV=1;const ms=S.mythMs=S.mythMs||[];
@@ -7671,7 +7672,7 @@ const MYTH_GOAL={tele:()=>allDone(),box:()=>capGot('sound')>=50,quill:()=>capGot
   clock:()=>capGot('time')>=50,slide:()=>capGot('puz')>=50,sleuth:()=>capGot('mys')>=50,wand:()=>capGot('fill')>=50,type:()=>capGot('fill')>=100,book:()=>capGot('mean')>=50,owl:()=>capGot('mean')>=100,
   crown:()=>!!S.pet&&PET_CMDS.every(petKnows),combo:()=>(S.prizeNo||0)>=200};
 const mythicEarned=k=>{try{if(prof().kind==='test')return true;if(typeof MSEQ_ON==='function'&&MSEQ_ON()&&MYTH_SEQ.includes(k))return (S.mythGot||[]).includes(k);return !!(MYTH_GOAL[k]&&MYTH_GOAL[k]())}catch(e){return false}};
-function mythGuard(){/* the retired legendary chest (old Find It mystery-letter reward): any left over become ordinary prize picks */if(!S.specRetired){S.specRetired=1;S.specialBox=0;if(S.poolSpecial){S.poolSpecial=0;S.pool=null}save()}if(prof().kind==='test')return;let gone=0;Object.entries(MYTHIC).forEach(([k,M])=>{if(!M||!M.id||mythicEarned(k))return;const id=M.id;
+function mythGuard(){/* the retired legendary chest (old Find It mystery-letter reward): any left over become ordinary prize picks */if(!S.specRetired){S.specRetired=1;S.specialBox=0;if(S.poolSpecial){S.poolSpecial=0;S.pool=null}save()}try{mseqMigrate()}catch(e){}if(prof().kind==='test')return;let gone=0;Object.entries(MYTHIC).forEach(([k,M])=>{if(!M||!M.id||mythicEarned(k))return;const id=M.id;
     if(S.owned.includes(id)||S[M.flag]){S.owned=S.owned.filter(x=>x!==id);S.stored=(S.stored||[]).filter(x=>x!==id);if(S.placed)delete S.placed[id];if(S.istate)delete S.istate[id];S.chestOrder=(S.chestOrder||[]).filter(x=>x!==id);S[M.flag]=0;gone++;(S.mythTaken=S.mythTaken||[]).push([k,Date.now()])}});
   /* dragon food with no dragon: each piece becomes a prize to pick, and any food on offer is swapped out */
   if(!hasDragon()){const nf=S.owned.filter(isFood);if(nf.length){S.owned=S.owned.filter(x=>!isFood(x));S.stored=(S.stored||[]).filter(x=>!isFood(x));nf.forEach(x=>{if(S.placed)delete S.placed[x]});S.pending=(S.pending||0)+nf.length;gone++}if(S.pool&&S.pool.includes('dfood')){S.pool=null;S.poolOpen=false;gone++}}
@@ -9127,11 +9128,11 @@ const TLV={spot:['Word Spotter',()=>SPS().lv,()=>SPOT_LV.length,v=>{const P=SPS(
 const TLV_BASE={};const TLV_SKL={spot:'spot',mys:'mys',fill:'fill',mean:'mean',wl:'write',mtr:'train',st:'story',math:'math'};
 Object.entries(TLV_SKL).forEach(([k,g])=>{const t=TLV[k];if(!t)return;const s0=t[3];TLV_BASE[k]=s0;t[3]=v=>{s0(v);(S.sklMan||(S.sklMan={}))[g]=1}});
 /* items waiting for a review: a NEW badge until opened once (bump the number when an item changes) */
-const TEST_NEW={mseq:1,gout:1,mtbig:1,skl:1,pf:1,mtdeck:1,spot9:1,bseed:2,trtime:1};/* the mtdeck/spot9/bseed tool buttons still work if called */
+const TEST_NEW={gout:1,mtbig:1,skl:1,pf:1,mtdeck:1,spot9:1,bseed:2,trtime:1};/* the mtdeck/spot9/bseed tool buttons still work if called */
 /* the items listed under In testing (the count only covers these) */
 const TEST_SEC_OLD=[['skl','📏 Levels follow the scores (every game except Time Teller and Puzzling)'],['pf','📇 Practice flashcards: 4-answer cards'],['mtbig','🚂 Math Train: the big train (numbers to 10, levels 12 to 15)'],['gout','🚪 Games leave the menu when outgrown']];
 /* Dec 13 2026: nothing new in testing; these are tester shortcuts */
-const TEST_SEC=[['mseq','🌟 Mythic sequence: every 50 or 100 treasures in any game unlocks the next Mythic (test profile only for now)'],['bseed','🌻 Bird seed: give one now (adds the Rainbow Parrot if needed), then drop it in the room'],['trtime','⏳ Treasure room time: set 70 seconds left to see the warning and the closing']];
+const TEST_SEC=[['bseed','🌻 Bird seed: give one now (adds the Rainbow Parrot if needed), then drop it in the room'],['trtime','⏳ Treasure room time: set 70 seconds left to see the warning and the closing']];
 const testNew=t=>TEST_NEW[t]&&(S.testSeen||{})[t]!==TEST_NEW[t];
 function testTools(){if(prof().kind!=='test')return '';
   const B=(t,l,c)=>`<button class="btn ${c||''}" data-t="${t}">${l}${testNew(t)?' <i class="tt-new">NEW</i>':''}</button>`;
