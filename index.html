@@ -629,7 +629,7 @@ label.btn{display:block;text-align:center}
 .pairnote{display:flex;align-items:center;justify-content:center;gap:6px;margin:-6px 0 0;font-weight:700;color:#B5321F}
 .pmini{width:34px;height:34px;display:inline-block}.pmini svg{width:100%;height:100%}
 .act-btn{align-self:center;font-size:20px}
-.song-strip{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:6px 4px 8px;margin:4px -4px 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:min(92vw,620px)}.song-strip::-webkit-scrollbar{display:none}
+.song-strip{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:6px 4px 8px;margin:4px -4px 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:min(92vw,620px)}.song-strip::-webkit-scrollbar{display:none}
 .song-chip{flex:none;scroll-snap-align:center;border:0;border-radius:999px;padding:8px 14px;font:700 15px/1.1 sans-serif;font-family:inherit;background:#EEF2F7;color:var(--ink);white-space:nowrap;box-shadow:0 2px 0 #C9D2DA}.song-chip.on{background:#FFD84A;box-shadow:0 2px 0 #C79000}
 .act-btn span{font-size:24px}
 .playwrap{display:flex;justify-content:center}
@@ -2072,11 +2072,15 @@ const MB_MAX=24;
 function mbMeterSet(v,anim){const m=$('#mbMeter');if(!m)return;m.style.transition=anim?`width ${anim}s linear`:'none';m.style.width=Math.max(0,Math.min(100,v/MB_MAX*100))+'%'}
 /* Dec 19 2026 (testing): the music box plays any of the songs the instruments know, high and twinkly; its lid opens and closes.
    Closing the lid stops the music; winding with the lid shut saves the tune for when it opens, like a real music box */
-const MBX_ON=()=>{try{return prof().kind==='test'}catch(e){return false}};
+/* Dec 20 2026: on for everyone */
+const MBX_ON=()=>true;
 const mbShut=()=>MBX_ON()&&!!ist(MB_ID).shut;
 function mbLidSync(){document.body.classList.toggle('mb-shut',mbShut())}
 function mbLid(shut){if(!MBX_ON())return;const st=ist(MB_ID);if(!!st.shut===!!shut)return;st.shut=shut?1:0;save();mbLidSync();try{tone(shut?700:900,.06,'triangle',.05);tone(shut?500:1200,.08,'triangle',.04,.07)}catch(e){}
-  if(shut){if(songT.length){stopSong();mbMeterSet(MBW)}}else if(MBW>0&&!songT.length)setTimeout(()=>{if(!mbShut()&&MBW>0)mbPlay(MBW)},350);const b=$('#mbLidBtn');if(b)b.innerHTML=shut?'🔓 Open the lid':'🔒 Close the lid'}
+  /* Dec 20 2026: closing the lid pauses the song right where it is; opening it carries on from that note */
+  if(shut){if(songT.length){stopSong();mbMeterSet(MBW)}}else if(!songT.length)setTimeout(()=>{if(mbShut())return;if(MBP&&MBP.c<MBP.total)mbPlay2(0,MBP);else if(MBW>0)mbPlay(MBW)},350);const b=$('#mbLidBtn');if(b)b.innerHTML=shut?'🔓 Open the lid':'🔒 Close the lid'}
+/* Dec 20 2026: song strips show they slide: the right edge fades, and the strip glides a little and back when it opens */
+function stripPeek(el){setTimeout(()=>{if(!el.isConnected||el.scrollWidth<=el.clientWidth+4||el._peek)return;el._peek=1;const x=el.scrollLeft,d=Math.min(90,el.scrollWidth-el.clientWidth-x)||-60;try{el.scrollTo({left:x+d,behavior:'smooth'});setTimeout(()=>{if(el.isConnected)el.scrollTo({left:x,behavior:'smooth'})},650)}catch(e){}},700)}
 const mbSong=()=>SONG_BY[(S.songSel||{}).musicbox]||SONG_BY.twinkle;
 function mbPlay(w){if(MBX_ON())return mbPlay2(w);stopSong();const N={C:1047,D:1175,E:1319,F:1397,G:1568,A:1760},tune='CCGGAAG FFEEDDC GGFFEED GGFFEED CCGGAAG FFEEDDC'.split('');const total=Math.max(4,Math.round(w*1.6));let t=0,k=0,c=0;
   document.body.classList.add('mb-on');MBW=w;mbMeterSet(w);const base=MBANG,knots=[[0,base]];
@@ -2084,11 +2088,13 @@ function mbPlay(w){if(MBX_ON())return mbPlay2(w);stopSong();const N={C:1047,D:11
     if(n!==' '){const f=N[n],at=t,left=w*(1-(c+1)/total);songT.push(setTimeout(()=>{tone(f,.55,'sine',.07);tone(f*2,.3,'sine',.02);tone(f*3,.15,'triangle',.01);mbNote();MBW=left;mbMeterSet(left,step)},at*1000));knots.push([at+step,base*left/w]);c++}t+=step}
   mbUnwind(knots);
   songT.push(setTimeout(()=>{document.body.classList.remove('mb-on');MBW=0;mbMeterSet(0)},t*1000+300))}
-function mbPlay2(w){stopSong();if(mbShut()){MBW=w;mbMeterSet(w);return}const sg=mbSong(),{ev,len}=songEv(sg),SEMI=[0,2,4,5,7,9,11],fq=n=>{const o=Math.floor(n/7),k=((n%7)+7)%7;return 1047*Math.pow(2,o+SEMI[k]/12)};
-  const total=Math.max(4,Math.round(w*1.6));let t=0,c=0,i=0;document.body.classList.add('mb-on');MBW=w;mbMeterSet(w);const base=MBANG,knots=[[0,base]];
+let MBP=null;/* the song in progress: which song, how far along, so a closed lid can pause it */
+function mbPlay2(w,res){stopSong();if(!res)MBP=null;if(mbShut()){if(!res){MBW=w;mbMeterSet(w)}return}const sg=res?(SONG_BY[res.sid]||mbSong()):mbSong(),{ev,len}=songEv(sg),SEMI=[0,2,4,5,7,9,11],fq=n=>{const o=Math.floor(n/7),k=((n%7)+7)%7;return 1047*Math.pow(2,o+SEMI[k]/12)};
+  const w0=res?res.w0:w,total=res?res.total:Math.max(4,Math.round(Math.max(w*1.6,ev.length*w/MB_MAX)));/* fully wound plays the whole song */let t=0,c=res?res.c:0,i=res?res.i:0;const wNow=w0*(1-c/total);
+  const P=MBP=res||{sid:sg.id,w0,total,i:0,c:0};document.body.classList.add('mb-on');MBW=wNow;mbMeterSet(wNow);const base=MBANG,knots=[[0,base]];
   while(c<total){const e=ev[i%ev.length],nx=i%ev.length<ev.length-1?ev[i%ev.length+1].t-e.t:len-e.t+1;i++;const r=1-c/total,step=nx*sg.bt/1000*1.05*(r<.35?1+(.35-r)*3.6:1);
-    const f=fq(e.n),at=t,left=w*(1-(c+1)/total),hold=Math.min(.9,e.d*sg.bt/1000*1.4);songT.push(setTimeout(()=>{tone(f,Math.max(.45,hold),'sine',.07);tone(f*2,.3,'sine',.02);tone(f*3,.15,'triangle',.01);mbNote();MBW=left;mbMeterSet(left,step)},at*1000));knots.push([at+step,base*left/w]);c++;t+=step}
-  mbUnwind(knots);songT.push(setTimeout(()=>{document.body.classList.remove('mb-on');MBW=0;mbMeterSet(0)},t*1000+300))}
+    const f=fq(e.n),at=t,left=w0*(1-(c+1)/total),hold=Math.min(.9,e.d*sg.bt/1000*1.4),ni=i,nc=c+1;songT.push(setTimeout(()=>{tone(f,Math.max(.45,hold),'sine',.07);tone(f*2,.3,'sine',.02);tone(f*3,.15,'triangle',.01);mbNote();MBW=left;mbMeterSet(left,step);P.i=ni;P.c=nc},at*1000));knots.push([at+step,wNow>0?base*left/wNow:0]);c++;t+=step}
+  mbUnwind(knots);songT.push(setTimeout(()=>{document.body.classList.remove('mb-on');MBW=0;mbMeterSet(0);if(MBP===P)MBP=null},t*1000+300))}
 function musicBoxSong(){mbPlay(12)}
 function mbCrankInit(){const sv=$('#mbCrank');if(!sv)return;const arm=$('#mbArm');let last=null,acc=0;MBW=0;MBANG=0;mbMeterSet(0);
   const upd=()=>{arm.setAttribute('transform',`rotate(${MBANG.toFixed(1)} 60 60)`)};upd();
@@ -3721,7 +3727,7 @@ function wtWeight(L){if(L===WT.letter&&S.wtPool.length>1)return 0;const s=(S.wst
 function wtPick(){wtInitPool();if(WT.newLetter&&S.wtPool.includes(WT.newLetter)){const n=WT.newLetter;WT.newLetter=null;return n}const p=S.wtPool;return wpick(p,wtWeight)}
 function wtRecord(L,ok){S.wtDrawn=(S.wtDrawn||0)+1;const s=wtStat(L);s.n++;if(ok){s.ok++;s.streak++}else s.streak=0;s.hist=s.hist.concat(ok?1:0).slice(-12);try{skillAdd('r',120,ok,1,'write')/* tracing over a dotted letter is the easiest writing there is */}catch(e){}S.wtHist=(S.wtHist||[]).concat(ok?1:0).slice(-30);wtMaybeGrow();save()}
 function wtHud(){starRow($('#wPips'),wNeed(),WT.count);const c=$('#wCount');if(c)c.innerHTML=capCount('write')}
-function startWrite(){if(!S.wtRun)sklSync('write');const r=S.wtRun;WT={count:r?r.count:0};wtInitPool();show('write');wtHud();if(wtNumsReady()){wtNumsPopup();return}writeNext()}
+function startWrite(){sklSync('write');const r=S.wtRun;WT={count:r?r.count:0};wtInitPool();show('write');wtHud();if(wtNumsReady()){wtNumsPopup();return}writeNext()}
 /* Write It mixes tracing and writing on their own. Writing on their own starts once tracing is solid on most letters,
    with the easiest, best-known letters first, and takes a bigger share of turns as it goes well. */
 function wfReadyNow(){const pool=(S.wtPool||[]).filter(L=>!isNum(L));if(pool.length<6)return false;
@@ -3944,7 +3950,7 @@ function wfZoneBad(ch,ink,T){const z=WF_ZONE[ch];if(!z||!T)return false;const pt
 function wfHud(){const p=$('#wPips');if(p)starRow(p,wNeed(),WT.count);const c=$('#wCount');if(c)c.innerHTML=capCount('write')}
 function wfPhasePop(ph,after){const f=WF();sFan();try{confetti()}catch(e){}const k='wf_ph'+ph;say(k);
   ov(`<div class="big-prize wf-pop">✍️</div><h2>${ph===1?'You\'re ready to write on your own!':ph===2?'Next step: the letter hides!':ph===3?'Next step: write the whole letter!':'Next step: write from memory!'}</h2><p>${LINES[k]}</p>`,[{label:'Let’s write!',cls:'green big',fn:after}])}
-function startWF(){const f=WF();WT={count:S.wtRun?S.wtRun.count:0};show('write');$('#wBattery').hidden=true;wfHud();if(!f.pool||!f.pool.length)wfSeedPool();wfNext()}
+function startWF(){sklSync('write');const f=WF();WT={count:S.wtRun?S.wtRun.count:0};show('write');$('#wBattery').hidden=true;wfHud();if(!f.pool||!f.pool.length)wfSeedPool();wfNext()}
 function wfNext(same){const f=WF();if(!same)WT.letter=wfPick();const L=WT.letter,ch=S.settings.case==='lower'&&!isNum(L)?L.toLowerCase():L,strokes=WT_NUM[L]||wtSet()[ch];
   WT.ff={L,ch,strokes,done:[],ink:[],cur:null,si:0,bad:0,ord:0,dir:0,t0:0,showT:0,assist:0,pts:null,T:null};WT.busy=false;
   const faint=f.ph===1;
@@ -4538,7 +4544,7 @@ function mtProbSteps(p,tut){const{f,parts}=p,st=[];
   parts.slice(1).forEach((b,i)=>{const last=i===parts.length-2;st.push(b?{say:`mtm_${f}_${b}`,need:b,eqp:['+',String(b)].concat(last?['=']:[])}:{say:`mtn_${f}`,eqp:['+','0'].concat(last?['=']:[])})});
   const tot=parts.reduce((x,y)=>x+y,0);st.push({ask:mtOpts(tot,5),ans:tot,f,prob:p,eqk:parts.length===3?`mte3_${parts.join('_')}`:`mtx_${parts[0]}_${parts[1]}`});return st}
 function mtOpts(ans,max){let o=[ans-1,ans,ans+1];if(ans<=1)o=[1,2,3].filter(x=>x!==ans).slice(0,2).concat(ans).sort();if(ans>=max)o=[max-2,max-1,max];return [...new Set(o)].filter(x=>x>=0).sort((a,b)=>a-b)}
-function startTrain(tut){if(!S.mtRun)sklSync('train');const m=MTS();show('train');MT={count:S.mtRun?S.mtRun.count:0,steps:null,si:0,busy:false,inCar:0,f:'apple',carN:0,eq:[]};mtDraw();mtHud();needChunks(['mt_intro','mtg_0','mts_intro']);
+function startTrain(tut){sklSync('train');const m=MTS();show('train');MT={count:S.mtRun?S.mtRun.count:0,steps:null,si:0,busy:false,inCar:0,f:'apple',carN:0,eq:[]};mtDraw();mtHud();needChunks(['mt_intro','mtg_0','mts_intro']);
   if(!m.tut||tut===true){MT.g=(MT.g||0)+1;MT.steps=mtTutSteps();MT.tut=1;mtBub(['mt_intro']);const t0=Date.now();Promise.race([Promise.resolve(say('mt_intro')),wait(7000)]).then(()=>setTimeout(()=>{if(cur==='train'&&MT.tut)mtStep()},Math.max(250,1200-(Date.now()-t0))))}
   else mtNextProb()}
 function mtNextProb(){/* a stray fruit left floating from an old drag (held over 15 s) is cleared */document.querySelectorAll('body > .mt-ghost').forEach(e=>{if(Date.now()-(+e.dataset.t||0)>15000)e.remove()});
@@ -6654,7 +6660,7 @@ function spotRound(keepW){const P=SPS(),L=SPOT_LV[P.lv],pool=[...new Set(L.l.fla
 let SP={busy:false,hideT:0};
 const spotLeft=c=>c.seq?c.seq.length-c.si:c.tiles.filter(x=>x===c.w).length-c.got.length;
 function spotSay(first){const P=SPS(),w=P.cur.w.toLowerCase(),L=SPOT_LV[P.lv];say(first?['swg_intro','swg_find','ww_'+w]:L.see===0&&!P.earSaid?(P.earSaid=1,['swg_ear','swg_find','ww_'+w]):['swg_find','ww_'+w])}
-function startSpot(fresh){if(fresh)sklSync('spot');const P=SPS();if(fresh)P.cur=null;show('spot');SP.busy=false;/* left during the cheer after finding them all: start the next word */if(P.cur&&P.cur.tiles&&spotLeft(P.cur)<=0)P.cur=null;if(P.cur&&P.cur.seq&&!SPOT_LV[P.lv].multi)P.cur=null;if(!P.cur)spotRound();spotDraw();spotSay(!P.done&&!P.run&&!P.cur.got.length&&!P.introSaid&&(P.introSaid=1))}
+function startSpot(fresh){sklSync('spot');const P=SPS();if(fresh)P.cur=null;show('spot');SP.busy=false;/* left during the cheer after finding them all: start the next word */if(P.cur&&P.cur.tiles&&spotLeft(P.cur)<=0)P.cur=null;if(P.cur&&P.cur.seq&&!SPOT_LV[P.lv].multi)P.cur=null;if(!P.cur)spotRound();spotDraw();spotSay(!P.done&&!P.run&&!P.cur.got.length&&!P.introSaid&&(P.introSaid=1))}
 function spotDraw(){const P=SPS(),c=P.cur,L=SPOT_LV[P.lv];lvNavDraw('#spotLv',P.lv,P.max,SPOT_LV.length,v=>{P.lv=v;P.cur=null;P.run=0;P.acc=[];save();startSpot()});spotMiss();$('#spotCount').innerHTML=capCount('spot');
   $('#spotStars').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<P.run?'on':''}">★</i>`).join('');
   const left=spotLeft(c);
@@ -6772,7 +6778,7 @@ function myOrder(cl){const ent=k=>{const e=new Set();if(k.b!=null)e.add('b'+k.b)
   let best=null,bs=1e9;for(let t=0;t<40;t++){const o=shuffle(cl.slice());let sc=0;for(let i=1;i<o.length;i++){const a=ent(o[i-1]);for(const x of ent(o[i]))if(a.has(x))sc++}if(sc<bs){bs=sc;best=o}if(!sc)break}return best}
 let MY={};
 const myK=(b,c,it)=>b+'.'+c+'.'+it;
-function startMys(fresh,menu){if(fresh||!MYS().cur)sklSync('mys');const M=MYS();if(fresh)M.cur=null;if(M.lv>=MY_LV.length)M.lv=MY_LV.length-1;
+function startMys(fresh,menu){sklSync('mys');const M=MYS();if(fresh)M.cur=null;if(M.lv>=MY_LV.length)M.lv=MY_LV.length-1;
   if(!M.cur||M.cur.lv!==M.lv||!M.cur.v63){let pz=null;const line=M.lv>=3&&(M.done||0)%3===2;if(line)pz=lnGen(M.lv);for(let t=0;t<6&&!pz;t++)pz=myGen(M.lv);if(!pz)pz=myGen(Math.max(0,M.lv-1));M.cur={v63:1,lv:M.lv,pz,mk:{},nt:{},e:0,bad:{},clue:-1};save()}
   MY={busy:false,tool:null};show('mys');myHud();myBuild();
   const c=M.cur,sk=c.pz.kind==='line'?'mys_st_line':myStoryKey(c.pz.cats);$('#myStory').innerHTML=`<button class="mm-story" id="myStoryBtn"><span class="mm-st">${esc(LINES[sk])}</span><span class="mm-spk">👂</span></button>`;
@@ -7641,7 +7647,7 @@ const ACT={
   magicbook:{t:'go',a:'shine',icon:'📖',lab:()=>'Read a word',snd:()=>setTimeout(bookView,350)},
   typewriter:{t:'go',a:'shine',icon:'⌨️',lab:()=>'Type a sentence',snd:()=>setTimeout(typeView,350)},
   rhymeowl:{t:'go',a:'dance',icon:'🦉',lab:()=>'Find a rhyme',snd:()=>setTimeout(owlView,350)},
-  musicbox:{t:'go',a:'shine',icon:'🎶',lab:()=>'Wind it up',snd:()=>{mbLid(false);mbPlay(12)}},
+  musicbox:{t:'go',a:'shine',icon:'🎶',lab:()=>'Wind it up',snd:()=>{if(mbShut()&&MBP){mbLid(false);return}mbLid(false);setTimeout(()=>{if(!songT.length)mbPlay(12)},400)}},
   cuckooclock:{t:'toggle',fx:'night',icon:'🌗',lab:s=>s.on?'Make it daytime':'Make it nighttime',snd:s=>{if(s.on){[392,330,262].forEach((f,i)=>tone(f,.5,'sine',.06,i*.28));say('ck_night')}else{[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.06,i*.1));say('ck_day')}setTimeout(()=>{if(cur==='room')renderRoom()},60)}},
   rainbowparrot:{t:'go',a:'dance',icon:'🦜',lab:()=>'Say a word',snd:()=>{[1800,2400,1600,2600].forEach((f,i)=>sweep(f,f*1.25,.07,'square',.03,i*.09));const ws=(S.swPool&&S.swPool.length?S.swPool:SW_STAGES[0].concat(SW_STAGES[1]));setTimeout(()=>say('sw_'+pick(ws)),500)}},
   dragonegg:{t:'hatch',fx:'hatched',icon:'🥚',lab:s=>!s.on?'Tap the egg':S.owned.some(isFood)?'Feed the dragon':'Pet the dragon',snd:()=>{}},
@@ -7975,15 +7981,15 @@ function drawItemPanel(id){stopSong();if(id===BW_ID&&!S.bwTold){S.bwTold=1;setTi
   {const st=$('#decStage');if(st&&ids.includes(QUILL_ID))st.style.setProperty('--qc',QCOLS[(ist(QUILL_ID).c||0)%QCOLS.length])}
   {const fb=$('#fwDrawBtn');if(fb)fb.onclick=()=>{ac();fwDraw()}}
   mbCrankInit();parInit();mbLidSync();
-  {const lb=$('#mbLidBtn');if(lb)lb.onclick=()=>{ac();mbLid(!mbShut())};const ms=$('#mbSongs');if(ms){const on=ms.querySelector('.on');if(on)setTimeout(()=>{try{ms.scrollLeft=Math.max(0,on.offsetLeft-ms.clientWidth/2+on.offsetWidth/2)}catch(e){}},30);
-    ms.querySelectorAll('.song-chip').forEach(c=>c.onclick=()=>{ac();(S.songSel=S.songSel||{}).musicbox=c.dataset.s;save();ms.querySelectorAll('.song-chip').forEach(x=>x.classList.toggle('on',x===c));mbLid(false);mbPlay(Math.max(MBW,10))})}}
+  {const lb=$('#mbLidBtn');if(lb)lb.onclick=()=>{ac();mbLid(!mbShut())};const ms=$('#mbSongs');if(ms){stripPeek(ms);const on=ms.querySelector('.on');if(on)setTimeout(()=>{try{ms.scrollLeft=Math.max(0,on.offsetLeft-ms.clientWidth/2+on.offsetWidth/2)}catch(e){}},30);
+    ms.querySelectorAll('.song-chip').forEach(c=>c.onclick=()=>{ac();(S.songSel=S.songSel||{}).musicbox=c.dataset.s;save();ms.querySelectorAll('.song-chip').forEach(x=>x.classList.toggle('on',x===c));mbLid(false);mbPlay(MB_MAX)})}}
   const keyOf=box=>PRIZE_BY[box.dataset.id].key;
   const flashIn=(box,n)=>{const k=box&&(box.querySelector(`[data-n="${n}"]`)||(PRIZE_BY[box.dataset.id]&&PRIZE_BY[box.dataset.id].key==='triangle'?box:null));if(!k)return;clearTimeout(k._ft);k.classList.remove('hit');void k.getBoundingClientRect();k.classList.add('hit');k._ft=setTimeout(()=>k.classList.remove('hit'),170)};
   const boxes=[...document.querySelectorAll('#decStage .dbox')];
 
   const playIt=()=>playSong(instrs[0],(key,n,pid)=>flashIn(boxes.find(b=>b.dataset.id===pid)||boxes.find(b=>keyOf(b)===key),key==='drumkit'?((n%6)+6)%6:n));
   const sb=$('#songBtn');if(sb)sb.onclick=playIt;
-  {const st=$('#songStrip');if(st){const on=st.querySelector('.on');if(on)setTimeout(()=>{try{st.scrollLeft=Math.max(0,on.offsetLeft-st.clientWidth/2+on.offsetWidth/2)}catch(e){}},30);
+  {const st=$('#songStrip');if(st){stripPeek(st);const on=st.querySelector('.on');if(on)setTimeout(()=>{try{st.scrollLeft=Math.max(0,on.offsetLeft-st.clientWidth/2+on.offsetWidth/2)}catch(e){}},30);
     st.querySelectorAll('.song-chip').forEach(c=>c.onclick=()=>{ac();const key=PRIZE_BY[st.dataset.lead].key;(S.songSel=S.songSel||{})[key]=c.dataset.s;save();
       st.querySelectorAll('.song-chip').forEach(x=>x.classList.toggle('on',x===c));if(sb&&instrs.length===1)sb.textContent='▶ Play '+SONG_BY[c.dataset.s].n;playIt()})}}
   const runAct=k=>{const mv=document.querySelector(`#decStage .dmove[data-id="${k}"]`);const r=doAct(k,mv);if(r==='redraw')drawItemPanel(id);if(r==='redraw-late')setTimeout(()=>{if($('#decStage'))drawItemPanel(id)},700)};
@@ -9061,7 +9067,8 @@ const WF_D=[150,190,230,270,330,390,450,520];
 /* The score moves a game's level only when the score itself has moved (25+ points since the last time it set the level),
    so a level the game itself just changed (a level-up) or a tester picked by hand isn't undone on the next start. */
 function sklSync(g){if(!SKL_ON())return;const G=SKL_GAMES[g];if(!G)return;try{const man=(S.sklMan||{})[g];if(man)return;
-  const st=(S.sklSt||(S.sklSt={}))[g],sc=skillScore(G.dom),now=G.get();if(st&&st.v!==now&&Math.abs(sc-st.sc)<25)return;
+  /* Dec 20 2026: every time a game opens (new or carrying on), its level comes straight from the score; no more waiting for the score to move 25 points */
+  const sc=skillScore(G.dom),now=G.get();
   const ds=G.ds(),v=G.pick?G.pick(ds):sklPick(G.dom,ds,G.n);S.sklSt[g]={v,sc};if(v!==now){G.set(v);save();
   if(prof().kind==='test')toast(`📏 Level ${v+1} picked from the ${G.dom==='r'?'literacy':'math'} score (${Math.round(skillScore(G.dom))})`)}}catch(e){}}
 /* ================= TESTING MODE: practice flashcards from the progress report =================
@@ -9167,11 +9174,11 @@ const TLV={spot:['Word Spotter',()=>SPS().lv,()=>SPOT_LV.length,v=>{const P=SPS(
 const TLV_BASE={};const TLV_SKL={spot:'spot',mys:'mys',fill:'fill',mean:'mean',wl:'write',mtr:'train',st:'story',math:'math'};
 Object.entries(TLV_SKL).forEach(([k,g])=>{const t=TLV[k];if(!t)return;const s0=t[3];TLV_BASE[k]=s0;t[3]=v=>{s0(v);(S.sklMan||(S.sklMan={}))[g]=1}});
 /* items waiting for a review: a NEW badge until opened once (bump the number when an item changes) */
-const TEST_NEW={mbx:1,gout:1,mtbig:1,skl:1,pf:1,mtdeck:1,spot9:1,bseed:2,trtime:1};/* the mtdeck/spot9/bseed tool buttons still work if called */
+const TEST_NEW={gout:1,mtbig:1,skl:1,pf:1,mtdeck:1,spot9:1,bseed:2,trtime:1};/* the mtdeck/spot9/bseed tool buttons still work if called */
 /* the items listed under In testing (the count only covers these) */
 const TEST_SEC_OLD=[['skl','📏 Levels follow the scores (every game except Time Teller and Puzzling)'],['pf','📇 Practice flashcards: 4-answer cards'],['mtbig','🚂 Math Train: the big train (numbers to 10, levels 12 to 15)'],['gout','🚪 Games leave the menu when outgrown']];
 /* Dec 13 2026: nothing new in testing; these are tester shortcuts */
-const TEST_SEC=[['mbx','🎶 Music box: open and close the lid, and pick from 17 songs (test profile only)'],['bseed','🌻 Bird seed: give one now (adds the Rainbow Parrot if needed), then drop it in the room'],['trtime','⏳ Treasure room time: set 70 seconds left to see the warning and the closing']];
+const TEST_SEC=[['bseed','🌻 Bird seed: give one now (adds the Rainbow Parrot if needed), then drop it in the room'],['trtime','⏳ Treasure room time: set 70 seconds left to see the warning and the closing']];
 const testNew=t=>TEST_NEW[t]&&(S.testSeen||{})[t]!==TEST_NEW[t];
 function testTools(){if(prof().kind!=='test')return '';
   const B=(t,l,c)=>`<button class="btn ${c||''}" data-t="${t}">${l}${testNew(t)?' <i class="tt-new">NEW</i>':''}</button>`;
@@ -9249,7 +9256,7 @@ function renderSettings(){
   <div class="set-sec"><h3>Number writing</h3><p class="note">The writing box reads numbers on its own. To make it even better for this player, have them write each number 3 times.${(()=>{const n=Object.values(S.hwCal||{}).reduce((a,v)=>a+v.length,0);return n?` <b>Learned ${n} samples.</b>`:''})()}</p><div class="btn-pair"><button class="btn yellow" id="hwTeach">✍️ Teach my number writing</button>${S.hwCal&&Object.keys(S.hwCal).length||(S.hwU||[]).length?'<button class="btn grey" id="hwForget">Forget my writing</button>':''}</div></div>
   <div class="set-sec"><h3>Starting level</h3><p class="note">${S.place?`Practice problems on ${new Date(S.place.at).toLocaleDateString()}: reading <b>${S.place.R!=null?S.place.R:Math.round(skFromOld('r',S.place.r))}</b>, math <b>${S.place.M!=null?S.place.M:Math.round(skFromOld('m',S.place.m))}</b> (out of 1000). Now: reading <b>${skillScore('r')}</b> (${esc(skBand('r',skillScore('r')))}), math <b>${skillScore('m')}</b> (${esc(skBand('m',skillScore('m')))}). ${plSummary()} <a href="#" id="skView">See the scale</a>`:'New players answer about 20 quick practice problems so each game starts at the right level.'}</p><div class="btn-pair"><button class="btn yellow" id="plRedo">Do the practice problems${S.place?' again':''}</button>${S.hideBasics?'<button class="btn" id="plBasics">Show Find It, Write It and Sound It Out</button>':''}</div></div>
   <div class="set-sec"><h3>Big reader games</h3><p class="note">Fill It In opens by itself at 20 Sound It Out treasures, and What's That Word? at 20 Fill It In treasures.</p><div class="btn-pair"><button class="btn ${S.advOn?'grey':'yellow'}" id="advTog">${S.advOn?'On ✓ (tap to turn off)':'Turn them on now'}</button></div>
-    ${['fill','mean'].map(g=>`<div class="adv-lv"><span class="adv-nm">${ADV_NAME[g]}</span><span class="adv-ctl"><button class="btn" data-advlv="${g}" data-d="-1" ${advS(g).lv<=0?'disabled':''}>◀ Easier</button><b>Level ${advS(g).lv+1} of ${advBank(g).length}</b><button class="btn" data-advlv="${g}" data-d="1" ${advS(g).lv>=advBank(g).length-1?'disabled':''}>Harder ▶</button></span></div>`).join('')}
+    ${['fill','mean'].map(g=>prof().kind!=='test'?`<div class="adv-lv"><span class="adv-nm">${ADV_NAME[g]}</span><span class="adv-ctl"><b>Level ${advS(g).lv+1} of ${advBank(g).length} (set by the reading score)</b></span></div>`:`<div class="adv-lv"><span class="adv-nm">${ADV_NAME[g]}</span><span class="adv-ctl"><button class="btn" data-advlv="${g}" data-d="-1" ${advS(g).lv<=0?'disabled':''}>◀ Easier</button><b>Level ${advS(g).lv+1} of ${advBank(g).length}</b><button class="btn" data-advlv="${g}" data-d="1" ${advS(g).lv>=advBank(g).length-1?'disabled':''}>Harder ▶</button></span></div>`).join('')}
     <p class="note">Levels move up slowly: it takes more treasures and a long run of right answers. Setting a level here skips those checks.</p></div>
   ${offGames().length?`<div class="set-sec"><h3>Games on the menu</h3><p class="note">Every game this player has opened. A game leaves the menu by itself when all its treasures are earned${GOUT_ON()?' or the child has clearly outgrown it':''}. Tap any game to switch it on or off; your choice always wins.</p><div class="done-list">${offGames().map(g=>menuOn(g)?`<button class="done-row on" data-hidedone="${g}"><span>${gName(g)}</span><b>On the menu</b></button>`:`<button class="done-row" data-showdone="${g}"><span>${gName(g)}</span><b>Off the menu</b></button>`).join('')}</div></div>`:''}
   <div class="set-sec"><h3>Players</h3><div class="btn-pair"><button class="btn yellow" id="editMe">Change ${esc(me.name)}'s picture</button><button class="btn green" id="whoBtn">Change who's playing</button></div></div>
@@ -9279,7 +9286,7 @@ function renderSettings(){
   $('#lWeak').onclick=()=>{/* hardest = lowest success across Find It, Sound It Out and Write It (letters with too little play count as middle) */
     const acc=L=>{let ok=0,n=0;const f=(S.fstat||{})[L];if(f){ok+=f.h;n+=f.h+f.m}const o=(S.ostat||{})[L];if(o&&o.n){ok+=o.ok;n+=o.n}const w=(S.wstat||{})[L];if(w&&w.n){ok+=w.ok;n+=w.n}return n>=4?ok/n:.75};
     const hard=LETTERS.slice().sort((a,b)=>acc(a)-acc(b)).slice(0,6);S.settings.letters=LETTERS.filter(L=>hard.includes(L)).join('');save();renderSettings();toast('Turned on the 6 hardest letters: '+hard.join(' '))};
-  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>runTool(b.dataset.t));if($('#hwBtn'))$('#hwBtn').onclick=()=>{ac();hwModelView()};el.querySelectorAll('[data-tlv]').forEach(b=>b.onclick=()=>{const [,get,n,set]=TLV[b.dataset.tlv];const v=Math.max(0,Math.min(n()-1,get()+ +b.dataset.d));set(v);save();const op=[...el.querySelectorAll('details.tt-sec')].map(d=>d.open);const y=$('#main')?$('#main').scrollTop:0;renderSettings();el.querySelectorAll('details.tt-sec').forEach((d,i)=>d.open=!!op[i]);if($('#main'))$('#main').scrollTop=y});{const o=el.querySelector('#xferOut');if(o)o.onclick=xferOut;const i=el.querySelector('#xferIn');if(i)i.onclick=xferIn}{const a=el.querySelector('#hwTeach');if(a)a.onclick=()=>hwCalib();const f=el.querySelector('#hwForget');if(f)f.onclick=()=>{S.hwCal={};S.hwU=[];S.hwP=[];save();renderSettings();toast('Forgot this player\'s number writing')}}el.querySelectorAll('[data-advlv]').forEach(b=>b.onclick=()=>{const a=advS(b.dataset.advlv);a.lv=Math.max(0,Math.min(5,a.lv+ +b.dataset.d));a.lh=[];a.qs={};save();renderSettings()});{const sv=el.querySelector('#skView');if(sv)sv.onclick=e=>{e.preventDefault();ac();skScaleView()}}{const a=el.querySelector('#plRedo');if(a)a.onclick=()=>{ac();ov('<h2>Do the practice problems?</h2><p>About 20 quick questions. Each game will start from what the player can do now (levels only go up, nothing is lost).</p>',[{label:'Start',cls:'green big',fn:()=>{S.age=S.age||(S.place&&S.place.age)||5;startPlace()}},{label:'Not now',cls:'',fn:()=>{}}])};const b=el.querySelector('#plBasics');if(b)b.onclick=()=>{S.hideBasics=0;save();renderSettings();toast('Find It, Write It and Sound It Out are back on the menu')}}{const t=el.querySelector('#advTog');if(t)t.onclick=()=>{S.advOn=!S.advOn;if(S.advOn)S.fillSeen=S.meanSeen=1;save();renderSettings();toast(S.advOn?"Fill It In and What's That Word? are on the main menu":'Big reader games turned off')}}el.querySelectorAll('[data-showdone]').forEach(b=>b.onclick=()=>{const g=b.dataset.showdone;ov(`<h2>Add ${gName(g)} back?</h2><p>${gName(g)} will be back on the main menu.</p>`,[{label:'Add it back',cls:'green big',fn:()=>{S.showDone=S.showDone||{};S.showDone[g]=true;save();try{renderHome()}catch(e){}toast(gName(g)+' is back on the main menu');renderSettings()}},{label:'Cancel',cls:'',fn:()=>{}}])});
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>runTool(b.dataset.t));if($('#hwBtn'))$('#hwBtn').onclick=()=>{ac();hwModelView()};el.querySelectorAll('[data-tlv]').forEach(b=>b.onclick=()=>{const [,get,n,set]=TLV[b.dataset.tlv];const v=Math.max(0,Math.min(n()-1,get()+ +b.dataset.d));set(v);save();const op=[...el.querySelectorAll('details.tt-sec')].map(d=>d.open);const y=$('#main')?$('#main').scrollTop:0;renderSettings();el.querySelectorAll('details.tt-sec').forEach((d,i)=>d.open=!!op[i]);if($('#main'))$('#main').scrollTop=y});{const o=el.querySelector('#xferOut');if(o)o.onclick=xferOut;const i=el.querySelector('#xferIn');if(i)i.onclick=xferIn}{const a=el.querySelector('#hwTeach');if(a)a.onclick=()=>hwCalib();const f=el.querySelector('#hwForget');if(f)f.onclick=()=>{S.hwCal={};S.hwU=[];S.hwP=[];save();renderSettings();toast('Forgot this player\'s number writing')}}el.querySelectorAll('[data-advlv]').forEach(b=>b.onclick=()=>{const a=advS(b.dataset.advlv);a.lv=Math.max(0,Math.min(5,a.lv+ +b.dataset.d));a.lh=[];a.qs={};(S.sklMan||(S.sklMan={}))[b.dataset.advlv]=1;save();renderSettings()});{const sv=el.querySelector('#skView');if(sv)sv.onclick=e=>{e.preventDefault();ac();skScaleView()}}{const a=el.querySelector('#plRedo');if(a)a.onclick=()=>{ac();ov('<h2>Do the practice problems?</h2><p>About 20 quick questions. Each game will start from what the player can do now (levels only go up, nothing is lost).</p>',[{label:'Start',cls:'green big',fn:()=>{S.age=S.age||(S.place&&S.place.age)||5;startPlace()}},{label:'Not now',cls:'',fn:()=>{}}])};const b=el.querySelector('#plBasics');if(b)b.onclick=()=>{S.hideBasics=0;save();renderSettings();toast('Find It, Write It and Sound It Out are back on the menu')}}{const t=el.querySelector('#advTog');if(t)t.onclick=()=>{S.advOn=!S.advOn;if(S.advOn)S.fillSeen=S.meanSeen=1;save();renderSettings();toast(S.advOn?"Fill It In and What's That Word? are on the main menu":'Big reader games turned off')}}el.querySelectorAll('[data-showdone]').forEach(b=>b.onclick=()=>{const g=b.dataset.showdone;ov(`<h2>Add ${gName(g)} back?</h2><p>${gName(g)} will be back on the main menu.</p>`,[{label:'Add it back',cls:'green big',fn:()=>{S.showDone=S.showDone||{};S.showDone[g]=true;save();try{renderHome()}catch(e){}toast(gName(g)+' is back on the main menu');renderSettings()}},{label:'Cancel',cls:'',fn:()=>{}}])});
   el.querySelectorAll('[data-hidedone]').forEach(b=>b.onclick=()=>{const g=b.dataset.hidedone;ov(`<h2>Take ${gName(g)} off the menu?</h2>`,[{label:'Take it off',cls:'green big',fn:()=>{(S.showDone=S.showDone||{})[g]=false;save();try{renderHome()}catch(e){}renderSettings()}},{label:'Cancel',cls:'',fn:()=>{}}])});
   $('#whoBtn').onclick=()=>{ac();show('who')};
   $('#editMe').onclick=()=>{ac();const p=prof();NP={edit:p.id,replace:null,avatar:p.avatar||{type:'robot',prize:pick(AVATARS)}};show('newp')};
