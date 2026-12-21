@@ -3725,7 +3725,7 @@ const wtNumsReady=()=>!S.wtNums&&wtLetterCount()>=13;
 function wtNumsOn(){S.wtNums=1;S.wtNumSeen=1;S.wtPool.push('1','2','3');S.wtNextNum=false;S.bonus=(S.bonus||0)+1;save()}
 function wtWeight(L){if(L===WT.letter&&S.wtPool.length>1)return 0;const s=(S.wstat||{})[L];if(!s||s.n<2)return L===S.wtNewest?1.6:1.2;const h=s.hist.slice(-6),r=h.reduce((a,b)=>a+b,0)/h.length;let w=1;if(s.streak>=6)w=.4;else if(s.streak>=3)w=.7;if(r<.5)w=1.8;return w}
 function wtPick(){wtInitPool();if(WT.newLetter&&S.wtPool.includes(WT.newLetter)){const n=WT.newLetter;WT.newLetter=null;return n}const p=S.wtPool;return wpick(p,wtWeight)}
-function wtRecord(L,ok){S.wtDrawn=(S.wtDrawn||0)+1;const s=wtStat(L);s.n++;if(ok){s.ok++;s.streak++}else s.streak=0;s.hist=s.hist.concat(ok?1:0).slice(-12);try{skillAdd('r',120,ok,1,'write')/* tracing over a dotted letter is the easiest writing there is */}catch(e){}S.wtHist=(S.wtHist||[]).concat(ok?1:0).slice(-30);wtMaybeGrow();save()}
+function wtRecord(L,ok){S.wtDrawn=(S.wtDrawn||0)+1;const s=wtStat(L);s.n++;if(ok){s.ok++;s.streak++}else s.streak=0;s.hist=s.hist.concat(ok?1:0).slice(-12);try{skillAdd('r',wtTraceD(),ok,1,'write')/* Dec 20 2026: a traced letter counts at its tracing level's rating (was always 120, so a 230 reader earned almost nothing and stayed below writing on his own) */}catch(e){}S.wtHist=(S.wtHist||[]).concat(ok?1:0).slice(-30);wtMaybeGrow();save()}
 function wtHud(){starRow($('#wPips'),wNeed(),WT.count);const c=$('#wCount');if(c)c.innerHTML=capCount('write')}
 function startWrite(){sklSync('write');const r=S.wtRun;WT={count:r?r.count:0};wtInitPool();show('write');wtHud();if(wtNumsReady()){wtNumsPopup();return}writeNext()}
 /* Write It mixes tracing and writing on their own. Writing on their own starts once tracing is solid on most letters,
@@ -3757,7 +3757,7 @@ function nextWrite(same){wtStop();if(!same)WT.letter=wtPick();WT.k=0;WT.si=0;WT.
   {const bb=$('#wtSvg').querySelector('g').getBBox(),pad=W/2+3,cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;WT.vb=[cx-60,Math.max(-10,Math.min(cy-82.5,bb.y-pad)),120,165];$('#wtSvg').setAttribute('viewBox',WT.vb.join(' '))}
   WT.pts=strokes.map((d,i)=>{const p=$('#wtP'+i),len=p.getTotalLength(),n=Math.max(2,Math.ceil(len/2));return Array.from({length:n+1},(_,j)=>{const q=p.getPointAtLength(len*j/n);return[q.x,q.y]})});
   WT.strokes=strokes;wtGuide();WT.secs=Math.round((Math.max(15,S.settings.timer||20)+strokes.length*5)*((S.wtDrawn||0)<15?1.6:1));wtBar(1);
-  say(['wt_tl','n_'+L]).then(()=>{if(cur==='write'&&WT.letter===L&&!WT.started&&!WT.busy&&$('#ov').hidden)wtTimer()});wtBind()}
+  say(wtSayT(L)).then(()=>{if(cur==='write'&&WT.letter===L&&!WT.started&&!WT.busy&&$('#ov').hidden)wtTimer()});wtBind()}
 /* the next stroke: a big green start dot with its number, and arrows showing which way to go; later strokes show their numbers faintly */
 function wtGuide(){const g=$('#wtGuide');if(!g)return;let h='';const P=WT.pts[WT.si];if(!P){g.innerHTML='';return}const [x,y]=P[0],n=P.length-1;
   if(n>=8){const d=WT.strokes[WT.si];h+=`<path d="${d}" fill="none" stroke="#E0731A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
@@ -3780,7 +3780,7 @@ function wtStrokeDone(){const P=WT.pts[WT.si];$('#wtDone').insertAdjacentHTML('b
 function wtBind(){const svg=$('#wtSvg');let dn=false;
   const adv=e=>{if(WT.busy)return;const [x,y]=wtAt(e),P=WT.pts[WT.si],N=P.length-1,tol=WT.tol;
     if(N<8){if(Math.hypot(P[0][0]-x,P[0][1]-y)<tol*1.6){wtStrokeDone()}return}
-    if(WT.k>0){let near=1e9;for(let i=Math.max(0,WT.k-6);i<=Math.min(N,WT.k+10);i++)near=Math.min(near,Math.hypot(P[i][0]-x,P[i][1]-y));if(near>tol*2.1){dn=false;WT.fails++;/* a line gone wrong costs a little, just as a good letter earns a little (first 2 per letter) */if(WT.fails<=2)try{skillAdd('r',120,false,.5,'write')}catch(_){}sOops();WT.k=0;wtDraw();wtGuide();if(WT.fails===2||WT.fails===5)say(WT.si===0?'wt_start1':'wt_startb');return}}
+    if(WT.k>0){let near=1e9;for(let i=Math.max(0,WT.k-6);i<=Math.min(N,WT.k+10);i++)near=Math.min(near,Math.hypot(P[i][0]-x,P[i][1]-y));if(near>tol*2.1){dn=false;WT.fails++;/* a line gone wrong costs a little, just as a good letter earns a little (first 2 per letter) */if(WT.fails<=2)try{skillAdd('r',wtTraceD(),false,.5,'write')}catch(_){}sOops();WT.k=0;wtDraw();wtGuide();if(WT.fails===2||WT.fails===5)say(WT.si===0?'wt_start1':'wt_startb');return}}
     let moved=false;while(WT.k<N){const dn=Math.hypot(P[WT.k+1][0]-x,P[WT.k+1][1]-y),dc=Math.hypot(P[WT.k][0]-x,P[WT.k][1]-y);if(dn<tol*1.3&&dn<=dc+.6){WT.k++;moved=true}else break}
     if(moved){wtDraw();if(WT.k%10===0)tone(520+WT.k*4,.04,'triangle',.04)}
     if(WT.k>=N-1){WT.k=N;wtStrokeDone();const nx=WT.pts[WT.si];dn=!WT.busy&&!!nx&&Math.hypot(nx[0][0]-x,nx[0][1]-y)<tol*1.4}};
@@ -3799,7 +3799,7 @@ function wtNumsPopup(){wtNumsOn();sFan();confetti();say('wtn_new');
   ov(`<div class="big-prize t3 unlock-art wt-nums"><span>1</span><span>2</span><span>3</span></div><h2>Numbers are coming to Write It!</h2><p>You learned so many letters that we're adding the numbers 0 to 9, too.</p><p class="lvlup">🎁 You earned a <b>bonus game</b> for all that great writing!</p>`,
     [{label:'Keep writing',cls:'green big',fn:()=>writeNext()},{brk:1},{label:'Play my bonus game',cls:'yellow',fn:()=>startBonus()}])}
 ['pagehide','blur'].forEach(ev=>addEventListener(ev,()=>{if(cur==='write'&&!WT.busy&&wtRAF){wtPause();WT.away=true}}));
-document.addEventListener('visibilitychange',()=>{if(cur!=='write'||WT.busy)return;if(document.hidden){wtPause();WT.away=true}else if(WT.away){WT.away=false;ov(`<h2>Welcome back!</h2>`,[{label:'▶ Keep going',cls:'green big',fn:()=>{if(WT.ff){say(wfSayL(WT.letter));return}wtGuide();say(['wt_tl','n_'+WT.letter]);if(WT.k>0||WT.si>0||WT.tLeft!=null)wtTimer()}}])}});
+document.addEventListener('visibilitychange',()=>{if(cur!=='write'||WT.busy)return;if(document.hidden){wtPause();WT.away=true}else if(WT.away){WT.away=false;ov(`<h2>Welcome back!</h2>`,[{label:'▶ Keep going',cls:'green big',fn:()=>{if(WT.ff){say(wfSayL(WT.letter));return}wtGuide();say(wtSayT(WT.letter));if(WT.k>0||WT.si>0||WT.tLeft!=null)wtTimer()}}])}});
 
 /* ================= WRITE IT, PART 2 (testing mode: test profile only) =================
    Phase 0  tracing (the old game), now with levels: speed, number of letters done and success rate move the level.
@@ -3810,6 +3810,8 @@ document.addEventListener('visibilitychange',()=>{if(cur!=='write'||WT.busy)retu
    Mistakes never cost a strike; too many on one letter just starts that letter again. 5 good letters = a prize. */
 /* "Write the letter" + the letter's own name clip, so the letter is always said the same clear way (no "eat" for E, no "want" for one) */
 LINES.wf_wl='Write the letter,';LINES.wf_wn='Write the number,';LINES.wt_tl='Trace the letter,';
+/* Dec 20 2026: a number is "Trace the number five!", not "Trace the letter" */
+const wtSayT=L=>/\d/.test(String(L))?['wt_'+L]:['wt_tl','n_'+L];
 const wfSayL=L=>/\d/.test(L)?['wf_wn','num_'+L]:['wf_wl','n_'+String(L).toUpperCase()];
 LETTERS.forEach(L=>{LINES['wfw_'+L]='Write the letter '+L+'!';LINES['wfm_'+L]='Can you write the letter '+L+' all by yourself?'});
 '0123456789'.split('').forEach(d=>{const n=['zero','one','two','three','four','five','six','seven','eight','nine'][+d];LINES['wfw_'+d]='Write the number '+n+'!';LINES['wfm_'+d]='Can you write the number '+n+' all by yourself?'});
@@ -7647,7 +7649,7 @@ const ACT={
   magicbook:{t:'go',a:'shine',icon:'📖',lab:()=>'Read a word',snd:()=>setTimeout(bookView,350)},
   typewriter:{t:'go',a:'shine',icon:'⌨️',lab:()=>'Type a sentence',snd:()=>setTimeout(typeView,350)},
   rhymeowl:{t:'go',a:'dance',icon:'🦉',lab:()=>'Find a rhyme',snd:()=>setTimeout(owlView,350)},
-  musicbox:{t:'go',a:'shine',icon:'🎶',lab:()=>'Wind it up',snd:()=>{if(mbShut()&&MBP){mbLid(false);return}mbLid(false);setTimeout(()=>{if(!songT.length)mbPlay(12)},400)}},
+  musicbox:{t:'go',a:'shine',icon:'🎶',lab:()=>'Wind it up',snd:()=>{/* Dec 20 2026: tapping the music box opens or closes its lid (and it still brightens) */if(!mbShut()){mbLid(true);return}mbLid(false);if(!$('#decStage')&&!MBP&&!(MBW>0))setTimeout(()=>{if(!songT.length&&!mbShut())mbPlay(12)},400)}},
   cuckooclock:{t:'toggle',fx:'night',icon:'🌗',lab:s=>s.on?'Make it daytime':'Make it nighttime',snd:s=>{if(s.on){[392,330,262].forEach((f,i)=>tone(f,.5,'sine',.06,i*.28));say('ck_night')}else{[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.06,i*.1));say('ck_day')}setTimeout(()=>{if(cur==='room')renderRoom()},60)}},
   rainbowparrot:{t:'go',a:'dance',icon:'🦜',lab:()=>'Say a word',snd:()=>{[1800,2400,1600,2600].forEach((f,i)=>sweep(f,f*1.25,.07,'square',.03,i*.09));const ws=(S.swPool&&S.swPool.length?S.swPool:SW_STAGES[0].concat(SW_STAGES[1]));setTimeout(()=>say('sw_'+pick(ws)),500)}},
   dragonegg:{t:'hatch',fx:'hatched',icon:'🥚',lab:s=>!s.on?'Tap the egg':S.owned.some(isFood)?'Feed the dragon':'Pet the dragon',snd:()=>{}},
@@ -7982,7 +7984,7 @@ function drawItemPanel(id){stopSong();if(id===BW_ID&&!S.bwTold){S.bwTold=1;setTi
   {const fb=$('#fwDrawBtn');if(fb)fb.onclick=()=>{ac();fwDraw()}}
   mbCrankInit();parInit();mbLidSync();
   {const lb=$('#mbLidBtn');if(lb)lb.onclick=()=>{ac();mbLid(!mbShut())};const ms=$('#mbSongs');if(ms){stripPeek(ms);const on=ms.querySelector('.on');if(on)setTimeout(()=>{try{ms.scrollLeft=Math.max(0,on.offsetLeft-ms.clientWidth/2+on.offsetWidth/2)}catch(e){}},30);
-    ms.querySelectorAll('.song-chip').forEach(c=>c.onclick=()=>{ac();(S.songSel=S.songSel||{}).musicbox=c.dataset.s;save();ms.querySelectorAll('.song-chip').forEach(x=>x.classList.toggle('on',x===c));mbLid(false);mbPlay(MB_MAX)})}}
+    ms.querySelectorAll('.song-chip').forEach(c=>c.onclick=()=>{ac();(S.songSel=S.songSel||{}).musicbox=c.dataset.s;save();ms.querySelectorAll('.song-chip').forEach(x=>x.classList.toggle('on',x===c));/* Dec 20 2026: a new song starts unwound: wind the crank to hear it */stopSong();MBP=null;MBW=0;mbMeterSet(0);const h=$('#mbHint');if(h)h.textContent='Turn the crank to play '+SONG_BY[c.dataset.s].n+'!'})}}
   const keyOf=box=>PRIZE_BY[box.dataset.id].key;
   const flashIn=(box,n)=>{const k=box&&(box.querySelector(`[data-n="${n}"]`)||(PRIZE_BY[box.dataset.id]&&PRIZE_BY[box.dataset.id].key==='triangle'?box:null));if(!k)return;clearTimeout(k._ft);k.classList.remove('hit');void k.getBoundingClientRect();k.classList.add('hit');k._ft=setTimeout(()=>k.classList.remove('hit'),170)};
   const boxes=[...document.querySelectorAll('#decStage .dbox')];
@@ -9063,7 +9065,11 @@ function sklLive(g){if(!skOnly(g))return 0;const G=SKL_GAMES[g];if(!G)return 0;t
 function stPassP(p,n=10,need=8){let t=0;const C=(a,b)=>{let r=1;for(let i=0;i<b;i++)r=r*(a-i)/(i+1);return r};for(let k=need;k<=n;k++)t+=C(n,k)*p**k*(1-p)**(n-k);return t}
 function stPickLv(ds){let best=0;ds.forEach((d,i)=>{const p=sklP('r',d,i===0?3:4);if(stPassP(p)>=.8)best=i});return best}
 /* Write It levels on the literacy scale: tracing is easy, writing every letter from memory (level 8) is a real reading-and-writing skill */
-const WF_D=[150,190,230,270,330,390,450,520];
+/* Dec 20 2026: re-rated. Tracing over a dotted path is far easier than the old ratings said (a 230 reader got 97% tracing items and never reached
+   writing on his own). Levels 1-4 trace, 5-8 write on your own (faint letter, then lines only, then watch first, then from memory). */
+const WF_D=[100,120,140,160,195,235,290,370];
+/* the rating of the tracing level in play (levels 1-4; during writing-on-your-own levels, mixed-in tracing counts as the top tracing level) */
+const wtTraceD=()=>{try{const f=WF();return WF_D[f.ph?3:Math.min(3,f.lv||0)]}catch(e){return 150}};
 /* The score moves a game's level only when the score itself has moved (25+ points since the last time it set the level),
    so a level the game itself just changed (a level-up) or a tester picked by hand isn't undone on the next start. */
 function sklSync(g){if(!SKL_ON())return;const G=SKL_GAMES[g];if(!G)return;try{const man=(S.sklMan||{})[g];if(man)return;
