@@ -3811,7 +3811,7 @@ document.addEventListener('visibilitychange',()=>{if(cur!=='write'||WT.busy)retu
 /* "Write the letter" + the letter's own name clip, so the letter is always said the same clear way (no "eat" for E, no "want" for one) */
 LINES.wf_wl='Write the letter,';LINES.wf_wn='Write the number,';LINES.wt_tl='Trace the letter,';
 /* Dec 20 2026: a number is "Trace the number five!", not "Trace the letter" */
-const wtSayT=L=>/\d/.test(String(L))?['wt_'+L]:['wt_tl','n_'+L];
+const wtSayT=L=>['wt_'+String(L).toUpperCase()];/* one clip: "Trace the letter Q!" / "Trace the number five!" */
 const wfSayL=L=>/\d/.test(L)?['wf_wn','num_'+L]:['wf_wl','n_'+String(L).toUpperCase()];
 LETTERS.forEach(L=>{LINES['wfw_'+L]='Write the letter '+L+'!';LINES['wfm_'+L]='Can you write the letter '+L+' all by yourself?'});
 '0123456789'.split('').forEach(d=>{const n=['zero','one','two','three','four','five','six','seven','eight','nine'][+d];LINES['wfw_'+d]='Write the number '+n+'!';LINES['wfm_'+d]='Can you write the number '+n+' all by yourself?'});
@@ -3955,7 +3955,9 @@ function wfPhasePop(ph,after){const f=WF();sFan();try{confetti()}catch(e){}const
 function startWF(){sklSync('write');const f=WF();WT={count:S.wtRun?S.wtRun.count:0};show('write');$('#wBattery').hidden=true;wfHud();if(!f.pool||!f.pool.length)wfSeedPool();wfNext()}
 function wfNext(same){const f=WF();if(!same)WT.letter=wfPick();const L=WT.letter,ch=S.settings.case==='lower'&&!isNum(L)?L.toLowerCase():L,strokes=WT_NUM[L]||wtSet()[ch];
   WT.ff={L,ch,strokes,done:[],ink:[],cur:null,si:0,bad:0,ord:0,dir:0,t0:0,showT:0,assist:0,pts:null,T:null};WT.busy=false;
-  const faint=f.ph===1;
+  /* Dec 20 2026: on the outline level, about 1 letter in 4 is a lines-only letter (a stretch, scored at that level's rating) */
+  if(f.ph===1&&skOnly('write')&&!same&&Math.random()<.25)WT.ff.st=1;else if(same&&WT.lastSt)WT.ff.st=1;WT.lastSt=WT.ff.st||0;
+  const faint=f.ph===1&&!WT.ff.st;
   $('#wtCard').innerHTML=`<svg viewBox="0 0 120 165" id="wfSvg" class="wf-svg"><rect x="-200" y="-200" width="520" height="565" fill="transparent"/>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">${faint?`<g stroke="#E3E9EF" stroke-width="11">${strokes.map(d=>`<path d="${d}"/>`).join('')}</g>`:''}
     <g id="wfShape" class="wf-shape"></g><g id="wfGuide"></g><g id="wfInk" stroke="#2C67E0" stroke-width="6"></g><path id="wfCur" stroke="#2C67E0" stroke-width="6" d=""/></g>${strokes.map((d,i)=>`<path id="wfP${i}" d="${d}" fill="none" stroke="none"/>`).join('')}</svg>
@@ -4049,7 +4051,7 @@ function wfHabit(F,iss){const f=WF(),L=F.L,H=(f.mh||(f.mh={}))[L]||(f.mh[L]=[]),
   if(out!=='reject'){H.push(iss);if(H.length>4)H.shift();for(const t of ['dir','ord'])if(W[t]&&H.slice(-3).length>=3&&H.slice(-3).every(x=>!x[t]))delete W[t]}else{H.push(iss);if(H.length>4)H.shift()}
   save();return out}
 /* free-form writing counts on the literacy scale: first miss on a letter costs (once), a letter written right adds */
-function wfScore(F,ok){if(!F||F.scored)return;if(!ok){F.scored='miss'}else if(F.scored==='miss')return;F.scored=F.scored||'ok';try{skillAdd('r',WF_D[(f=>f.ph?3+f.ph:f.lv)(WF())]||150,ok,1,'write')}catch(e){}}
+function wfScore(F,ok){if(!F||F.scored)return;if(!ok){F.scored='miss'}else if(F.scored==='miss')return;F.scored=F.scored||'ok';try{skillAdd('r',F.st?WF_D[5]:WF_D[(f=>f.ph?3+f.ph:f.lv)(WF())]||150,ok,1,'write')}catch(e){}}
 function wfWin(){wfScore(WT.ff,true);const f=WF(),F=WT.ff,L=F.L,secs=F.t0?(performance.now()-F.t0)/1000:0;WT.busy=true;
   const ok=!F.assist||f.ph<3;const s=f.st[L]||(f.st[L]={n:0,ok:0,t:0,bad:0,ord:0,hist:[]});s.n++;if(ok)s.ok++;s.t+=Math.round(secs*10)/10;s.bad+=F.bad;s.ord+=F.ord;s.hist=(s.hist||[]).concat(ok&&F.bad<=2?1:0).slice(-12);
   f.ffh=(f.ffh||[]).concat(ok&&F.bad<=2?1:0).slice(-12);f.ph_h=(f.ph_h||[]).concat(ok&&F.bad<=2?1:0).slice(-20);f.pc[f.ph]=(f.pc[f.ph]||0)+1;wfSample(L,F.ink.length?F.ink:F.done);wfGrow();
@@ -9067,7 +9069,7 @@ function stPickLv(ds){let best=0;ds.forEach((d,i)=>{const p=sklP('r',d,i===0?3:4
 /* Write It levels on the literacy scale: tracing is easy, writing every letter from memory (level 8) is a real reading-and-writing skill */
 /* Dec 20 2026: re-rated. Tracing over a dotted path is far easier than the old ratings said (a 230 reader got 97% tracing items and never reached
    writing on his own). Levels 1-4 trace, 5-8 write on your own (faint letter, then lines only, then watch first, then from memory). */
-const WF_D=[100,120,140,160,195,235,290,370];
+const WF_D=[100,120,140,160,225,265,310,380];/* Dec 20 2026: writing over the faint outline is right around 240; lines-only a little higher */
 /* the rating of the tracing level in play (levels 1-4; during writing-on-your-own levels, mixed-in tracing counts as the top tracing level) */
 const wtTraceD=()=>{try{const f=WF();return WF_D[f.ph?3:Math.min(3,f.lv||0)]}catch(e){return 150}};
 /* The score moves a game's level only when the score itself has moved (25+ points since the last time it set the level),
