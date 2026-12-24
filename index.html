@@ -37,7 +37,7 @@
 #tnBtn{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:150000;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#7B4BD6;color:#fff;font-size:24px;box-shadow:0 4px 10px rgba(0,0,0,.3);cursor:pointer}
 #tnBtn b{position:absolute;top:-4px;right:-4px;background:#E5484D;color:#fff;border-radius:999px;font-size:11px;min-width:18px;padding:1px 4px}
 #tnPanel{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:150001;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px;display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto}
-#tnPanel[hidden]{display:none}#tnPanel textarea{width:100%;min-height:90px;font:16px/1.35 system-ui,sans-serif;border:2px solid #CBD2DC;border-radius:10px;padding:8px;resize:vertical;box-sizing:border-box}
+#tnPanel[hidden]{display:none}#tnClear[hidden]{display:none}#tnClear.armed{background:#E5484D!important;color:#fff!important}#tnPanel textarea{width:100%;min-height:90px;font:16px/1.35 system-ui,sans-serif;border:2px solid #CBD2DC;border-radius:10px;padding:8px;resize:vertical;box-sizing:border-box}
 #tnPanel .tn-row{display:flex;gap:6px;flex-wrap:wrap}#tnPanel .btn{padding:7px 10px!important;font-size:15px!important;min-height:0!important;line-height:1.2!important;white-space:nowrap}#tnPanel .tn-row button{flex:1;min-width:90px}#tnList{overflow:auto;font-size:14px;border-top:1px solid #E3E7EE;padding-top:6px}#tnList p{margin:0 0 6px}#tnList small{color:#6B7380}.tn-n{cursor:pointer;border-radius:8px;padding:2px 4px}.tn-n.armed{background:#FFE1E1}.tn-n.armed::after{content:' 🗑️ Tap again to delete';color:#B3261E;font-weight:700;font-size:13px}
 
 .sh-tag{display:inline-block;background:#FFF4C2;border:2px solid #C79A00;border-radius:8px;padding:1px 6px;font-weight:800;font-size:16px}.sh-item .sh-tag{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap}
@@ -8846,12 +8846,15 @@ function tnList(){const l=$('#tnList');if(!l)return;const n=S.tNotes||[];l.inner
 function tnText(){return 'Letter Land testing notes:\n'+(S.tNotes||[]).map((x,i)=>`${i+1}. [${x.w}] ${x.n}`).join('\n')}
 function tnOpen(){let p=$('#tnPanel');if(!p){p=document.createElement('div');p.id='tnPanel';document.body.appendChild(p)}
   p.innerHTML=`<div class="tn-row"><b style="flex:3;align-self:center">📝 Note <small id="tnWhere"></small></b><button class="btn grey" id="tnHide">Back to game</button></div><textarea id="tnTxt" placeholder="Type or tap the keyboard microphone to speak a note…"></textarea>
-    <div class="tn-row"><button class="btn green" id="tnSave">Save note</button><button class="btn yellow" id="tnCopy">📋 Copy all</button></div><div id="tnList"></div>`;
+    <div class="tn-row"><button class="btn green" id="tnSave">Save note</button><button class="btn yellow" id="tnCopy">📋 Copy all</button><button class="btn grey" id="tnClear"${S.tCopied&&(S.tNotes||[]).length?'':' hidden'}>🗑️ Clear all</button></div><div id="tnList"></div>`;
   p.hidden=false;const w=tnWhere();$('#tnWhere').textContent='· '+w;const t=$('#tnTxt');t.value=S.tDraft||'';t.oninput=()=>{S.tDraft=t.value};tnList();tnFit();setTimeout(()=>{try{t.focus()}catch(e){}},50);
   $('#tnHide').onclick=()=>{S.tDraft=t.value;save();p.hidden=true;try{t.blur()}catch(e){}};
-  $('#tnSave').onclick=()=>{const v=t.value.trim();if(!v)return;(S.tNotes=S.tNotes||[]).push({n:v,w,t:Date.now()});S.tDraft='';t.value='';save();tnList();tnSync();toast('Note saved')};
+  $('#tnSave').onclick=()=>{const v=t.value.trim();if(!v)return;(S.tNotes=S.tNotes||[]).push({n:v,w,t:Date.now()});S.tCopied=0;{const c=$('#tnClear');if(c)c.hidden=true}S.tDraft='';t.value='';save();tnList();tnSync();toast('Note saved')};
   $('#tnCopy').onclick=async()=>{const v=t.value.trim();if(v){(S.tNotes=S.tNotes||[]).push({n:v,w,t:Date.now()});S.tDraft='';t.value='';save();tnList();tnSync()}const txt=tnText();let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
-    if(!ok){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}toast(ok?'Copied '+(S.tNotes||[]).length+' notes. Paste them to Claude.':'Could not copy. Press and hold to select the notes.')};}
+    if(!ok){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}toast(ok?'Copied '+(S.tNotes||[]).length+' notes. Paste them to Claude.':'Could not copy. Press and hold to select the notes.');if(ok){S.tCopied=1;save();const c=$('#tnClear');if(c)c.hidden=false}};
+  /* Dec 24 2026: after copying, Clear all appears; it asks once more before deleting everything */
+  $('#tnClear').onclick=()=>{const c=$('#tnClear');if(!c.classList.contains('armed')){c.classList.add('armed');c.textContent='Tap again to delete all';setTimeout(()=>{if(c.isConnected&&c.classList.contains('armed')){c.classList.remove('armed');c.textContent='🗑️ Clear all'}},3000);return}
+    S.tNotes=[];S.tCopied=0;save();tnList();tnSync();c.hidden=true;c.classList.remove('armed');c.textContent='🗑️ Clear all';toast('All notes cleared')};}
 if(window.visualViewport){visualViewport.addEventListener('resize',tnFit);visualViewport.addEventListener('scroll',tnFit)}
 setInterval(()=>{try{tnSync()}catch(e){}},1500);
 
