@@ -9923,7 +9923,7 @@ const wtTraceD=()=>{try{const f=WF();return WF_D[f.ph?3:Math.min(3,f.lv||0)]}cat
 function sklSync(g){if(!SKL_ON())return;const G=SKL_GAMES[g];if(!G)return;try{const man=(S.sklMan||{})[g];if(man)return;
   /* Dec 20 2026: every time a game opens (new or carrying on), its level comes straight from the score; no more waiting for the score to move 25 points */
   const sc=skillScore(G.dom),now=G.get();
-  const ds=G.ds(),v=G.pick?G.pick(ds):sklPick(G.dom,ds,G.n);S.sklSt[g]={v,sc};if(v!==now){G.set(v);save();
+  const ds=G.ds(),v=G.pick?G.pick(ds):sklPick(G.dom,ds,G.n);/* Dec 28 2026: a player whose save never had this list (a restored or moved save) used to fail here quietly and stay on level 1 */(S.sklSt||(S.sklSt={}))[g]={v,sc};if(v!==now){G.set(v);save();
   if(prof().kind==='test')toast(`📏 Level ${v+1} picked from the ${G.dom==='r'?'literacy':'math'} score (${Math.round(skillScore(G.dom))})`)}}catch(e){}}
 /* ================= TESTING MODE: practice flashcards from the progress report =================
    Reading: words the child missed in Fill It In, What's That Word and Story Time, then letters that need practice.
