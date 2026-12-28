@@ -10207,7 +10207,7 @@ window.__LG={ev:c=>eval(c),PRIZES,STK_LIST,LINES,games:{gMemory,gMaze,gTrace},sh
      The family backup code (grown-up settings) brings everything back on any device, even after the iPad wipes the game.
    - Play data: each answer (which game and question, its difficulty rating, the player's score, right or wrong) goes to the database
      under a random player id, never a name, so question ratings and level cut-offs can be re-fit from real play. Grown-ups can switch it off. */
-const SUPA={url:'https://dobdbjybewwylgxsdcxu.supabase.co',key:''};
+const SUPA={url:'https://dobdbjybewwylgxsdcxu.supabase.co',key:'sb_publishable_nIlFyaVInQn6DgbnQAMiQQ__nMQRcx1'};
 const supaOn=()=>!!(SUPA.url&&SUPA.key);
 async function supaRpc(fn,args,keep){const r=await fetch(SUPA.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA.key,...(/^eyJ/.test(SUPA.key)?{Authorization:'Bearer '+SUPA.key}:{}),'Content-Type':'application/json'},body:JSON.stringify(args),keepalive:!!keep});if(!r.ok)throw new Error('db '+r.status);return r.json()}
 const rndId=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
