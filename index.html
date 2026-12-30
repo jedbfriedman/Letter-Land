@@ -218,6 +218,7 @@ body.hs-on #pet{display:none!important}#hsHud{position:fixed;left:50%;top:calc(e
 .sh-buyrow{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;padding:6px 0 10px}.sh-buyit.picked{transform:translateY(-6px);box-shadow:0 0 0 4px #3FA34D,0 6px 10px rgba(0,0,0,.2)}
 .sh-bank{font-size:18px}.sh-ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}.sh-upb{border:3px solid #2A2F3A;border-radius:14px;background:#fff;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.sh-upb i{font-style:normal;font-size:30px}.sh-upb b{font-size:13px}.sh-upb small{font-weight:800;color:#3F7D3B}.sh-upb.got{background:#E7F7E4;border-color:#3FA34D}.sh-upb.poor{opacity:.55}
 .bk-code{font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:.5px;background:#FFF3C4;padding:1px 6px;border-radius:6px;user-select:all}.bk-list{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}.bk-row{text-align:left}
+.wf-bar .btn.wf-off,.wf-bar .btn:disabled{opacity:.4;filter:grayscale(.6);pointer-events:none}
 </style></head><body><title>Letter Land</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3845,7 +3846,7 @@ addEventListener('pointerup',e=>{if(!pdrag||e.pointerId!==pdrag.pid)return;const
   if(!d.moved){if(petOpen){robotBeep('hi');el.classList.remove('p-hi');void el.offsetWidth;el.classList.add('p-hi')}else openPet();return}
   if(overEl(e,'#chestObj')){const p=pet();p.chest=1;delete p.in;petOpen=false;save();sThud();renderRoom();return}
   {const s0=stagePt(e);if(storeHit(s0.x,s0.y)){const p=pet();p.chest=1;p.stored=1;delete p.in;petOpen=false;save();sThud();toast('Your robot is in the storage chest',2200);renderRoom();return}}
-  const sp=stagePt(e),p=pet(),spot=snapSpot(sp.x,sp.y+60);p.x=spot.x;p.y=spot.y;if(spot.in)p.in=spot.in;else delete p.in;p.pose='';save();sPop();renderRoom()},true);
+  const sp=stagePt(e),p=pet(),spot=snapSpot(sp.x,sp.y+60);p.x=spot.x;p.y=spot.y;if(spot.in)p.in=spot.in;else delete p.in;/* Dec 30 2026: a sleeping (or sitting) robot stays that way when he's carried somewhere else */save();sPop();renderRoom()},true);
 /* ---------- STORAGE CHEST: lives in the big closet; holds extra treasures, sorted into groups ---------- */
 const STORE={x:2190,y:628,w:150};
 const STORE_GROUPS=[['vroom','🚗 Vehicles'],['beep','🤖 Robots'],['whoosh','🚀 Flying'],['animal','🐾 Animals'],['squeak','🧸 Plush toys'],['music','🎵 Instruments'],['candy','🍭 Treats'],['block','🔤 Letter blocks'],['track','🛤️ Train tracks'],['batt','🔋 Batteries'],['other','✨ Other treasures']];
@@ -4165,7 +4166,9 @@ function wfWhole(ink,pts,thr,hiK=2.3,hiC_K=1.8){thr=wfScaleTol(pts,thr)*wfLK();c
   const dotOk=dots.every(d=>marks.some(a=>{const c=a.reduce((s,p)=>[s[0]+p[0]/a.length,s[1]+p[1]/a.length],[0,0]),q=wfTx(T,c);return Math.hypot(q[0]-d[0][0],q[1]-d[0][1])<=thr*3.6}));
   /* no part of the wanted letter left far from the drawing (a B needs its round right side, not E's open ends) */
   const hiC2=q(dc,.98);
-  return{ok:prec<=thr&&cov<=thr&&hiP<=thr*hiK&&hiC<=thr*hiC_K&&hiC2<=thr*WF_HC2&&part>=WF_PART&&dotOk,prec,cov,hiP,hiC,hiC2,part,dotOk,T}}
+  /* Dec 30 2026: lowercase a must have its straight line down the right side. Without it a c could pass (the a is checked a little loosely) */
+  let stemOk=true;try{if(WT&&WT.ff&&WT.ff.ch==='a'&&pts[1]){const base=thr/wfLK(),St=wfDense(pts[1],2.5).filter(m=>m[0]>=79&&m[0]<=89);if(St.length>=6){const dd=St.map(m=>near(m,TD)[0]);WT.ff.stemD=dd.map(x=>+(x/base).toFixed(2));const av=a=>a.reduce((x,y)=>x+y,0)/a.length;/* and both ends of that line (an o's round side curves away at the top and bottom) */stemOk=dd.filter(x=>x<=base*1.25).length/St.length>=.75&&(av(dd.slice(0,3))+av(dd.slice(-3)))/2<=base*1.15}}}catch(e){}
+  return{ok:prec<=thr&&cov<=thr&&hiP<=thr*hiK&&hiC<=thr*hiC_K&&hiC2<=thr*WF_HC2&&part>=WF_PART&&dotOk&&stemOk,prec,cov,hiP,hiC,hiC2,part,dotOk,stemOk,T}}
 let WF_PART=.8,WF_HC2=2.3;
 /* letters children found too strict get a little more room (1 = normal) */
 const WF_EASE={S:1,s:1.3,e:1.35,E:1.3,F:1.25,f:1.25,R:1.2,q:1.3,p:1.25,j:1.25,x:1.25,X:1.2,a:1.15,'2':1.25,'3':1.1,'5':1.3,'8':1};
@@ -4206,7 +4209,7 @@ function wfNext(same){const f=WF();if(!same)WT.letter=wfPick();const L=WT.letter
   WT.ff.pts=strokes.map((d,i)=>{const p=$('#wfP'+i),len=p.getTotalLength(),n=Math.max(2,Math.ceil(len/2));return Array.from({length:n+1},(_,j)=>{const q=p.getPointAtLength(len*j/n);return[q.x,q.y]})});
   {const alts=WF_ALT[ch];if(alts){const sv=$('#wfSvg'),NS='http://www.w3.org/2000/svg';WT.ff.altPts=alts.map(set=>set.map(d=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');sv.appendChild(p);const len=p.getTotalLength(),n=Math.max(2,Math.ceil(len/2)),o=Array.from({length:n+1},(_,j)=>{const q=p.getPointAtLength(len*j/n);return[q.x,q.y]});p.remove();return o}))}}
   if(!WT.vb||isNaN(WT.vb[0])){WT.vb=[0,-5,120,170]}
-  $('#wfClr').onclick=()=>{ac();sClick();WT.again=1;wfNext(true)};if($('#wfShow'))$('#wfShow').onclick=()=>{ac();WT.ff.assist=1;wfShowAll()};
+  $('#wfClr').onclick=()=>{if(WT.busy)return;ac();sClick();WT.again=1;wfNext(true)};if($('#wfShow'))$('#wfShow').onclick=()=>{if(WT.busy)return;ac();WT.ff.assist=1;wfShowAll()};
   wfBind();
   /* Start over: just the letter's name, no full instruction again */
   if(WT.again){WT.again=0;say(isNum(L)?'num_'+L:'n_'+L);if(f.ph<=2)wfGuide();return}
@@ -4298,7 +4301,8 @@ function wfWin(){wfScore(WT.ff,true);const f=WF(),F=WT.ff,L=F.L,secs=F.t0?(perfo
   wfShowShape(F);$('#wtCard').classList.add('ok');setTimeout(()=>$('#wtCard')&&$('#wtCard').classList.remove('ok'),900);sPop();tierSfx(1,0);
   /* next phase when this one is going well */
   const h=f.ph_h.slice(-15),up=!skOnly('write')&&f.ph<4&&(f.pc[f.ph]||0)>=25&&h.length>=15&&h.filter(Boolean).length>=13&&f.pool.length>=6;
-  if(f.ph<=2)wfHabit(F,{dir:F.dir>0,ord:false});say(F.habitSaid?[F.habitSaid]:[vary('sayYes',4),isNum(L)?'num_'+L:'n_'+L]).then(()=>{if(cur!=='write')return;
+  if(f.ph<=2)wfHabit(F,{dir:F.dir>0,ord:false});/* Dec 30 2026: the finished letter is done: Show me / Start over rest until the next letter */document.querySelectorAll('#wfShow,#wfClr').forEach(b=>{b.disabled=true;b.classList.add('wf-off')});
+  /* move on even if the voice is slow to arrive (still downloading, poor connection): a letter used to sit on the screen until it came */let moved=false;Promise.race([say(F.habitSaid?[F.habitSaid]:[vary('sayYes',4),isNum(L)?'num_'+L:'n_'+L]),wait(3200)]).then(()=>{if(cur!=='write'||moved||WT.ff!==F)return;moved=true;
     if(WT.count>=wNeed()){S.wtRun=null;lastGame='write';/* a finished round asks the score for the level (it starts fresh at the new level next round) */if(skOnly('write')&&sklLive('write')>0)setTimeout(()=>toast('⭐ Write It level '+(SKL_GAMES.write.get()+1)+'!'),1200);sFan();try{confetti()}catch(e){}const dk=vary('done',8);
       if(!capWin('write',()=>{say(dk);ov(`<h2>${LINES[dk].replace(' You win a prize!','')}</h2>`,[{label:'Pick my prize',cls:'yellow big',fn:()=>show('shop')}])})){save();say('cap_max');ov(capFullHTML('write'),[{label:'Play again',cls:'green big',fn:()=>startWrite()},{brk:1},homeBtn])}WT.count=0;wfHud();if(up){f.ph++;f.ph_h=[];save()}return}
     if(up){f.ph++;f.ph_h=[];save();wfPhasePop(f.ph,()=>writeNext());return}
