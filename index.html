@@ -3909,7 +3909,7 @@ const WT_UP={
 const WT_LO={
   a:['M84 82 C72 62 32 64 32 97 C32 132 80 130 84 104 L84 70','M84 70 L84 125'],
   b:['M32 15 L32 125','M32 125 L32 100 C32 64 88 62 88 97 C88 132 32 132 32 108'],
-  c:['M85 82 C72 62 30 64 30 97 C30 132 74 132 87 112'],
+  c:['M84 78 C70 60 30 64 30 97 C30 132 72 134 86 118'],
   d:['M84 82 C72 62 32 64 32 97 C32 132 80 130 84 104 L84 15','M84 15 L84 125'],
   e:['M32 97 H87 C87 62 34 60 32 96 C30 130 72 134 87 115'],
   f:['M82 28 C76 10 48 10 48 40 L48 125','M28 72 H72'],
@@ -4111,8 +4111,9 @@ function wfMatch(A,E,tol){if(wfIsDot(E)){const c=A.reduce((s,p)=>[s[0]+p[0],s[1]
 function wfFit(pairs){const n=pairs.length;if(!n)return{sx:1,sy:1,tx:0,ty:0,res:99};let cdx=0,cdy=0,cmx=0,cmy=0;pairs.forEach(([d,m])=>{cdx+=d[0];cdy+=d[1];cmx+=m[0];cmy+=m[1]});cdx/=n;cdy/=n;cmx/=n;cmy/=n;
   let num=0,den=0,vx=0,vy=0,cx=0,cy=0;pairs.forEach(([d,m])=>{const a=d[0]-cdx,b=d[1]-cdy,c=m[0]-cmx,e=m[1]-cmy;num+=a*c+b*e;den+=a*a+b*b;vx+=a*a;vy+=b*b;cx+=a*c;cy+=b*e});
   let s=den>1e-6?num/den:1;s=Math.max(.25,Math.min(4,s));let sx=s,sy=s;
-  if(vx>den*.15&&vy>den*.15){sx=Math.max(s*.7,Math.min(s*1.43,cx/vx));sy=Math.max(s*.7,Math.min(s*1.43,cy/vy))}
+  if(vx>den*.15&&vy>den*.15){let k=1.43;try{k=WF_FREE[WT.ff.ch]||1.43}catch(e){}sx=Math.max(s/k,Math.min(s*k,cx/vx));sy=Math.max(s/k,Math.min(s*k,cy/vy))}
   const tx=cmx-sx*cdx,ty=cmy-sy*cdy;let r=0;pairs.forEach(([d,m])=>{r+=Math.hypot(sx*d[0]+tx-m[0],sy*d[1]+ty-m[1])});return{sx,sy,tx,ty,res:r/n}}
+/* Dec 30 2026: letters that may be drawn much wider/shorter or taller than the model (a squat 2, a tall c) */const WF_FREE={'2':1.9,c:1.9};
 const wfTx=(T,p)=>[T.sx*p[0]+T.tx,T.sy*p[1]+T.ty];
 const wfRes2=(T,pairs)=>pairs.reduce((a,[d,m])=>{const q=wfTx(T,d);return a+Math.hypot(q[0]-m[0],q[1]-m[1])},0)/Math.max(1,pairs.length);
 /* points along a line about every `step` units */
@@ -4174,6 +4175,7 @@ let WF_PART=.8,WF_HC2=2.3;
 const WF_EASE={S:1,s:1.3,e:1.35,E:1.3,F:1.25,f:1.25,R:1.2,q:1.3,p:1.25,j:1.25,x:1.25,X:1.2,a:1.15,'2':1.25,'3':1.1,'5':1.3,'8':1};
 /* other accepted ways to write a letter (each is a full set of lines, in order) */
 const WF_ALT={
+  'x':[['M88 70 L32 125','M32 70 L88 125']],/* Dec 30 2026: either diagonal can come first */
   '8':[['M60 66 C38 74 34 90 36 102 C40 130 84 130 86 102 C88 84 72 72 60 66 C42 58 36 46 38 34 C42 8 84 8 86 34 C88 50 74 60 60 66']],/* start in the middle, down and around the bottom, up through the middle, around the top */
   '3':[['M38 24 C56 10 86 12 84 38 C82 60 62 66 42 68 C66 68 88 76 86 100 C84 128 52 134 38 118']],/* flatter top and bottom; middle comes out to the left edge */
   'p':[['M32 70 L32 158','M32 158 L32 98 C32 64 88 64 88 97 C88 132 32 132 32 108']],/* bowl started from the bottom of the line */
@@ -4302,7 +4304,9 @@ function wfWin(){wfScore(WT.ff,true);const f=WF(),F=WT.ff,L=F.L,secs=F.t0?(perfo
   /* next phase when this one is going well */
   const h=f.ph_h.slice(-15),up=!skOnly('write')&&f.ph<4&&(f.pc[f.ph]||0)>=25&&h.length>=15&&h.filter(Boolean).length>=13&&f.pool.length>=6;
   if(f.ph<=2)wfHabit(F,{dir:F.dir>0,ord:false});/* Dec 30 2026: the finished letter is done: Show me / Start over rest until the next letter */document.querySelectorAll('#wfShow,#wfClr').forEach(b=>{b.disabled=true;b.classList.add('wf-off')});
-  /* move on even if the voice is slow to arrive (still downloading, poor connection): a letter used to sit on the screen until it came */let moved=false;Promise.race([say(F.habitSaid?[F.habitSaid]:[vary('sayYes',4),isNum(L)?'num_'+L:'n_'+L]),wait(3200)]).then(()=>{if(cur!=='write'||moved||WT.ff!==F)return;moved=true;
+  /* move on even if the voice is slow to arrive (still downloading, poor connection): a letter used to sit on the screen until it came */let moved=false;const sp0=say(F.habitSaid?[F.habitSaid]:[vary('sayYes',4),isNum(L)?'num_'+L:'n_'+L]);
+  /* Dec 30 2026: after "watch which line comes first" (or which way a line goes), actually show it: the letter is drawn line by line before the next one */
+  (F.habitSaid?Promise.race([sp0,wait(8000)]).then(()=>new Promise(res=>{if(cur!=='write'||WT.ff!==F)return res();const ink=$('#wfInk');if(ink)ink.innerHTML='';const sh=$('#wfShape');if(sh)sh.innerHTML='';wfShowAll();setTimeout(res,F.strokes.length*900+1000)})):Promise.race([sp0,wait(3200)])).then(()=>{if(cur!=='write'||moved||WT.ff!==F)return;moved=true;
     if(WT.count>=wNeed()){S.wtRun=null;lastGame='write';/* a finished round asks the score for the level (it starts fresh at the new level next round) */if(skOnly('write')&&sklLive('write')>0)setTimeout(()=>toast('⭐ Write It level '+(SKL_GAMES.write.get()+1)+'!'),1200);sFan();try{confetti()}catch(e){}const dk=vary('done',8);
       if(!capWin('write',()=>{say(dk);ov(`<h2>${LINES[dk].replace(' You win a prize!','')}</h2>`,[{label:'Pick my prize',cls:'yellow big',fn:()=>show('shop')}])})){save();say('cap_max');ov(capFullHTML('write'),[{label:'Play again',cls:'green big',fn:()=>startWrite()},{brk:1},homeBtn])}WT.count=0;wfHud();if(up){f.ph++;f.ph_h=[];save()}return}
     if(up){f.ph++;f.ph_h=[];save();wfPhasePop(f.ph,()=>writeNext());return}
@@ -4326,7 +4330,7 @@ function hwModelView(tab){const f=WF(),cal=S.hwCal||{};wfSplitOld();
   const lows=LETTERS.map(L=>L.toLowerCase()).filter(l=>((f.samp||{})[l]||[]).length).map(l=>hwModelSVG(f.samp[l],l)).join('');
   const T={caps:['Capitals',caps],lows:['Lowercase',lows],nums:['Numbers',nums]};tab=tab||(S.settings.case==='lower'&&lows?'lows':caps?'caps':lows?'lows':'nums');
   ov(`<h2>${esc(prof().name)}’s handwriting</h2><div class="hw-tabs">${Object.entries(T).map(([k,[nm,h]])=>`<button class="hw-tab${k===tab?' on':''}" data-hwt="${k}">${nm}${h?'':' <small>(none yet)</small>'}</button>`).join('')}</div>
-    <p class="note">Faint lines are recent tries. The dark line is the average shape, with unusual tries left out.</p>${T[tab][1]?`<div class="hwv-grid">${T[tab][1]}</div>`:'<p class="note">Nothing written here yet.</p>'}`,[{label:'Done',cls:'green',fn:()=>renderSettings()}]);
+    <p class="note">Faint lines are recent tries. The dark line is the average shape, with unusual tries left out.</p><p class="note">Saved on this device for ${esc(prof().name)}: <b>${Object.values(f.samp||{}).reduce((a,x)=>a+x.length,0)}</b> finished letters and numbers (the latest 60 of each). Each device keeps its own, so tries on another iPad or phone show up there.</p>${T[tab][1]?`<div class="hwv-grid">${T[tab][1]}</div>`:'<p class="note">Nothing written here yet.</p>'}`,[{label:'Done',cls:'green',fn:()=>renderSettings()}]);
   document.querySelectorAll('[data-hwt]').forEach(b=>b.onclick=()=>hwModelView(b.dataset.hwt))}
 
 /* ---------- the Magic Chalkboard (Mythic for 100 Write It prizes) ---------- */
